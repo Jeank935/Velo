@@ -1,0 +1,118 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "project": "Loja Gas - Sistema de Analítica Geográfica y Comercial",
+    "repository": "system-monorepo",
+    "architecture": "Estratificada en 7 capas + Microservicios de Dominio Analítico",
+    "runtimes": {
+        "node": "20.18.0",
+        "python": "3.12.7",
+        "postgresql": "16.4",
+        "postgis": "3.4.2",
+        "docker": "27.3.1"
+    },
+    "tools_by_purpose": {
+        "presentacion_movil_y_web": [
+            {
+                "name": "react-native",
+                "version": "0.76.3",
+                "scope": "clients/smartphone-app",
+                "purpose": "Aplicación móvil multiplataforma de consulta territorial"
+            },
+            {
+                "name": "react-native-maps",
+                "version": "1.18.0",
+                "scope": "clients/smartphone-app",
+                "purpose": "Renderizado de capas, polígonos y marcadores geoespaciales"
+            }
+        ],
+        "backend_y_microservicios": [
+            {
+                "name": "fastapi",
+                "version": "0.115.4",
+                "scope": "services/*",
+                "purpose": "Framework de microservicios de dominio, gateway e ingesta API Loja Gas"
+            },
+            {
+                "name": "uvicorn",
+                "version": "0.32.0",
+                "scope": "services/*",
+                "purpose": "Servidor ASGI de baja latencia (< 500 ms en filtros)"
+            },
+            {
+                "name": "pydantic",
+                "version": "2.9.2",
+                "scope": "shared/common-libs",
+                "purpose": "Contratos de datos, validación de esquemas y minimización LOPDP"
+            }
+        ],
+        "persistencia_y_gis": [
+            {
+                "name": "psycopg",
+                "version": "3.2.3",
+                "scope": "services/* -> data/postgresql-spatial",
+                "purpose": "Driver y pool de conexiones asíncrono hacia PostgreSQL"
+            },
+            {
+                "name": "geoalchemy2",
+                "version": "0.15.2",
+                "scope": "data/postgresql-spatial",
+                "purpose": "Manejo de geometrías SRID 4326 e índices espaciales GIST"
+            }
+        ],
+        "formato_y_calidad_codigo": [
+            {
+                "name": "ruff",
+                "version": "0.7.3",
+                "scope": "services/ & shared/",
+                "command": "ruff check .",
+                "purpose": "Linter y formateador estático para código Python"
+            },
+            {
+                "name": "eslint",
+                "version": "9.14.0",
+                "scope": "clients/",
+                "command": "npx eslint .",
+                "purpose": "Análisis estático y reglas de estilo para React Native / JS"
+            },
+            {
+                "name": "prettier",
+                "version": "3.3.3",
+                "scope": "clients/",
+                "command": "npx prettier --check .",
+                "purpose": "Formateo uniforme del código frontend"
+            }
+        ],
+        "git_hooks_y_versionado": [
+            {
+                "name": "husky",
+                "version": "9.1.6",
+                "scope": "repository",
+                "command": "npx husky",
+                "purpose": "Ejecución automática de validaciones pre-commit en el equipo"
+            }
+        ],
+        "pruebas_y_contenedores": [
+            {
+                "name": "pytest",
+                "version": "8.3.3",
+                "scope": "services/ & shared/",
+                "command": "pytest",
+                "purpose": "Pruebas unitarias y de integración de servicios y contratos"
+            },
+            {
+                "name": "jest",
+                "version": "29.7.0",
+                "scope": "clients/smartphone-app",
+                "command": "npx jest",
+                "purpose": "Pruebas de componentes y lógica del cliente móvil"
+            },
+            {
+                "name": "docker-compose",
+                "version": "2.30.0",
+                "scope": "infrastructure/container-runtime",
+                "command": "docker compose up -d",
+                "purpose": "Orquestación local de servicios y PostgreSQL + PostGIS"
+            }
+        ]
+    }
+}
