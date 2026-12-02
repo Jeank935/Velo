@@ -1,5 +1,5 @@
 # Cliente web
 
-El [prototipo v5](index.html) reúne el mapa, los filtros y los indicadores de demostración. Para usarlo, abre el archivo HTML en un navegador. La integración con la API analítica corresponde a la etapa de desarrollo de los servicios.
+Esta carpeta documenta el cliente web previsto para integrar el mapa, los filtros y los indicadores con la API analítica.
 
-Las versiones anteriores, el mapa de capacidades y la propuesta de inicio de sesión están en [prototipo](../../prototipo/).
+El [prototipo final v5](../../prototipo/LOJAGAS_Prototipo_v5.html) está en la carpeta de prototipos. Para usar la demostración, descarga el archivo HTML y ábrelo en un navegador.
