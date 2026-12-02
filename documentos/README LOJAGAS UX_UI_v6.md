@@ -1,4 +1,4 @@
-# Mi intervención UX/UI en LOJAGAS
+# UX/UI en LOJAGAS
 
 La intervención de ingeniería UX/UI en LOJAGAS tuvo como objetivo transformar los requisitos de la plataforma de analítica geográfica comercial y operativa en una interfaz orientada a tareas como consultar la cobertura territorial, analizar ventas y comparar oportunidades de expansión. El trabajo incluyó la revisión de 18 casos de uso, la organización de seis módulos, el levantamiento de la identidad visual y el diseño de recorridos según el perfil de usuario.
 
