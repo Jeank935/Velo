@@ -1,4 +1,4 @@
-# PLANTILLA DE INFORME INDIVIDUAL POR ROL
+# INFORME INDIVIDUAL POR ROL
 **Modelo 4+1 de Kruchten – Primer Bimestre**  
 *Arquitectura de Software (DSOF_4069) | Proyecto Ascendere – Retos Empresariales*
 
