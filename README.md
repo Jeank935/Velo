@@ -63,14 +63,14 @@ Una jefatura comercial quiere saber en qué sectores conviene revisar la cobertu
 | [documentos/](documentos) | Documento de Arquitectura de Software (DAS), informe de UX/UI e informe de identidad visual. |
 | [diagramas/secuencia/](diagramas/secuencia) | Diagramas de los seis módulos, agrupados de M1 a M6. Permiten seguir una operación desde que el usuario la solicita hasta que recibe el resultado. |
 | [linajeDatos/](linajeDatos/linaje.md) | Origen, transformación y uso de los datos que alimentan los indicadores y las capas del mapa. |
-| [prototipo/](prototipo) | Prototipo web final v5, versiones anteriores, mapa de capacidades y propuesta de inicio de sesión. |
+| [prototipo/](prototipo) | Prototipo web v6 con mapa regional, versiones anteriores, mapa de capacidades y propuesta de inicio de sesión. |
 | [assets/](assets) | Recursos gráficos que identifican al equipo en GitHub. |
 
 ### Monorepo y Vista de Implementación
 
 Un monorepo es un único repositorio Git donde el equipo mantiene varias partes de un producto. En Loja Gas, la aplicación web, el conector con Odoo y las consultas geográficas tendrían sus propias carpetas, pero compartirían el historial de cambios. Si el equipo añade el período de consulta a un indicador, podría revisar en un mismo cambio la definición del dato, la respuesta de la API y la etiqueta que aparece en el tablero. Cada servicio conservaría su propia responsabilidad y podría desplegarse por separado.
 
-La raíz del repositorio aplica el árbol del apartado 8.3 del DAS. El [prototipo final v5](prototipo/LOJAGAS_Prototipo_v5.html) está en la carpeta de prototipos. Las carpetas de desarrollo, incluido el futuro cliente web, documentan las responsabilidades de los componentes previstos.
+La raíz del repositorio aplica el árbol del apartado 8.3 del DAS. El [prototipo v6 con mapa de Loja y Zamora Chinchipe](prototipo/LOJAGAS_Prototipo_v6_Loja_Zamora.html) está en la carpeta de prototipos. Las carpetas de desarrollo, incluido el futuro cliente web, documentan las responsabilidades de los componentes previstos.
 
 ```text
 Velo/
@@ -132,7 +132,7 @@ Los seis roles contribuyen a una misma consulta de cobertura. La columna de docu
 | --- | --- | --- |
 | **Arquitecto · Sergi Montaño** | Relaciona las capacidades del negocio con los componentes y delimita las dependencias entre presentación, servicios y datos. | [Documentos de arquitectura](documentos) |
 | **UX/UI · Eric Toledo** | Define el recorrido de consulta y los criterios visuales para que la jefatura identifique la zona, interprete la leyenda y entienda el resultado. | [Informe de identidad visual](documentos/LOJAGAS_Informe_Identidad_Visual_Design_System_v5.docx) |
-| **Front-end · Steven Benavides** | Organiza la interacción entre filtros, mapa y tablero de la capa de presentación. El prototipo HTML permite observar el comportamiento previsto del cliente web. | [Prototipo v5](prototipo/LOJAGAS_Prototipo_v5.html) |
+| **Front-end · Steven Benavides** | Organiza la interacción entre filtros, mapa y tablero de la capa de presentación. El prototipo HTML permite observar el comportamiento previsto del cliente web. | [Prototipo v6 regional](prototipo/LOJAGAS_Prototipo_v6_Loja_Zamora.html) |
 | **Back-end · Pedro Yepez** | Delimita el conector de Odoo y los servicios que preparan y entregan los resultados comerciales. Los contratos compartidos definen qué solicita y qué recibe cada consumidor. | [Secuencia de integración con Odoo](diagramas/secuencia/M4/C4.1.svg) |
 | **Base de datos · Andy Veintimilla** | Define cómo pasan los registros de origen a las estructuras analíticas y qué relación permite agruparlos por territorio. | [Linaje de datos](linajeDatos/linaje.md) |
 | **Seguridad · Jean Cuenca** | Vincula el permiso territorial con la API y el manejo de credenciales con el conector de Odoo. Para el futuro asistente propone que una herramienta MCP consulte indicadores agregados con los permisos de la persona que hace la pregunta. | [Secuencia de perfiles](diagramas/secuencia/M6/C6.3.svg) |
