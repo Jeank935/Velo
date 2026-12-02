@@ -131,7 +131,7 @@ Los seis roles contribuyen a una misma consulta de cobertura. La columna de docu
 | Rol | Aporte a la organización del software | Documentación |
 | --- | --- | --- |
 | **Arquitecto · Sergi Montaño** | Relaciona las capacidades del negocio con los componentes y delimita las dependencias entre presentación, servicios y datos. | [Documentos de arquitectura](documentos) |
-| **UX/UI · Eric Toledo** | Define el recorrido de consulta y los criterios visuales para que la jefatura identifique la zona, interprete la leyenda y entienda el resultado. | [Informe de identidad visual](documentos/README LOJAGAS UX_UI_v6.md)
+| **UX/UI · Eric Toledo** | Define el recorrido de consulta y los criterios visuales para que la jefatura identifique la zona, interprete la leyenda y entienda el resultado. | [Informe UX/UI v6](https://github.com/Jeank935/Velo/blob/main/documentos/README%20LOJAGAS%20UX_UI_v6.md) |
 | **Front-end · Steven Benavides** | Organiza la interacción entre filtros, mapa y tablero de la capa de presentación. El prototipo HTML permite observar el comportamiento previsto del cliente web. | [Prototipo v6 regional](prototipo/LOJAGAS_Prototipo_v6_Loja_Zamora.html) |
 | **Back-end · Pedro Yepez** | Delimita el conector de Odoo y los servicios que preparan y entregan los resultados comerciales. Los contratos compartidos definen qué solicita y qué recibe cada consumidor. | [Secuencia de integración con Odoo](diagramas/secuencia/M4/C4.1.svg) |
 | **Base de datos · Andy Veintimilla** | Define cómo pasan los registros de origen a las estructuras analíticas y qué relación permite agruparlos por territorio. | [Linaje de datos](linajeDatos/linaje.md) |
