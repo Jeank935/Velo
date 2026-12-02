@@ -29,7 +29,6 @@ El control 8.24 de ISO/IEC 27002:2022 orienta el uso de la criptografía. Cuando
 
 | Apartado del DAS | Requisito que se debe reflejar | Comprobación prevista |
 | --- | --- | --- |
-| **9.1. Vista de Despliegue** | Cifrado del volumen, de los respaldos y gestión restringida de las claves. | Revisar la configuración y restaurar un respaldo cifrado utilizando el acceso autorizado a la clave. |
 | **11.2. Atributos de calidad** | Medir el mapa y los filtros con TLS y el cifrado de almacenamiento activos. | Ejecutar la carga definida en el DAS y verificar los objetivos de menos de 2 segundos para renderizar 10 000 puntos y menos de 500 milisegundos al cambiar los filtros. |
 | **12.2. Seguridad de aplicaciones web** | Proteger los canales de comunicación y mantener la credencial de Odoo bajo control del conector. | Verificar que las conexiones establezcan TLS y que la credencial esté ausente del navegador, las respuestas de la API y los registros de diagnóstico. |
 
