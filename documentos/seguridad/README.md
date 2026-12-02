@@ -18,6 +18,8 @@ La conexión mediante MCP queda pendiente de implementación. La prueba propuest
 
 Definí dos requisitos de cifrado según el momento en que se utiliza la información. El prototipo v6 ilustra la consulta y exportación con datos sintéticos. La verificación de estos requisitos corresponde al despliegue de la plataforma.
 
+![Diagrama de cifrado. TLS 1.3 protege los canales navegador–API y conector–Odoo. AES-256 protege el volumen de PostgreSQL/PostGIS y los respaldos.](imagenes/cifrado-loja-gas.svg)
+
 | Momento | Requisito | Por qué se eligió |
 | --- | --- | --- |
 | **En tránsito** | HTTPS con TLS 1.3 entre el navegador y la API, y entre el conector y Odoo. Si se despliega un servidor MCP remoto, sus comunicaciones también usarán HTTPS con TLS. | Protege la confidencialidad y la integridad de los datos durante el envío. [IETF, RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html) |

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="432" viewBox="0 0 960 432" role="img" aria-labelledby="title desc">
+  <title id="title">Cifrado de los datos de Loja Gas</title>
+  <desc id="desc">HTTPS con TLS 1.3 protege las comunicaciones entre el navegador y la API, y entre el conector y Odoo. AES-256 protege el volumen de PostgreSQL con PostGIS y las copias de respaldo.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto-start-reverse">
+      <path d="M0 0 8 4 0 8Z" fill="#00758b"/>
+    </marker>
+  </defs>
+  <rect width="960" height="432" rx="18" fill="#f1f5f9"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#162852">
+    <text x="28" y="48" font-size="30" font-weight="700">Cifrado de los datos de Loja Gas</text>
+
+    <rect x="28" y="72" width="904" height="160" rx="14" fill="#fff" stroke="#b9d9e3"/>
+    <rect x="48" y="92" width="116" height="31" rx="8" fill="#00758b"/>
+    <text x="106" y="113" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">EN TRÁNSITO</text>
+    <text x="180" y="114" font-size="21" font-weight="700">HTTPS con TLS 1.3</text>
+
+    <g fill="#eff7fa" stroke="#b9d9e3">
+      <rect x="50" y="143" width="137" height="41" rx="8"/>
+      <rect x="314" y="143" width="115" height="41" rx="8"/>
+      <rect x="531" y="143" width="137" height="41" rx="8"/>
+      <rect x="795" y="143" width="115" height="41" rx="8"/>
+    </g>
+    <g font-size="18" text-anchor="middle" font-weight="600">
+      <text x="118" y="169">Navegador</text><text x="371" y="169">API</text>
+      <text x="599" y="169">Conector</text><text x="852" y="169">Odoo</text>
+    </g>
+    <g stroke="#00758b" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)">
+      <path d="M201 173h99"/><path d="M682 173h99"/>
+    </g>
+    <g font-size="14" text-anchor="middle" fill="#006879">
+      <text x="251" y="159">Canal cifrado</text><text x="732" y="159">Canal cifrado</text>
+    </g>
+    <text x="50" y="212" font-size="15" fill="#42536e">Protege solicitudes y respuestas mientras viajan por la red.</text>
+
+    <rect x="28" y="248" width="904" height="158" rx="14" fill="#fff" stroke="#cdd8e9"/>
+    <rect x="48" y="268" width="116" height="31" rx="8" fill="#203769"/>
+    <text x="106" y="289" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">EN REPOSO</text>
+    <text x="180" y="290" font-size="21" font-weight="700">AES-256</text>
+
+    <g fill="#edf2fa" stroke="#cdd8e9">
+      <rect x="50" y="315" width="379" height="71" rx="9"/>
+      <rect x="531" y="315" width="379" height="71" rx="9"/>
+    </g>
+    <g fill="none" stroke="#294278" stroke-width="2">
+      <ellipse cx="82" cy="342" rx="13" ry="5"/>
+      <path d="M69 342v16c0 3 6 5 13 5s13-2 13-5v-16M69 350c0 3 6 5 13 5s13-2 13-5"/>
+      <path d="M551 338h26v25h-26zM556 334h16M558 345h12M558 351h12"/>
+    </g>
+    <g font-size="18" font-weight="700">
+      <text x="111" y="345">PostgreSQL / PostGIS</text><text x="594" y="345">Copias de respaldo</text>
+    </g>
+    <g font-size="15" fill="#42536e">
+      <text x="111" y="368">El volumen almacena los datos cifrados.</text>
+      <text x="594" y="368">Cada copia se cifra antes de guardarse.</text>
+    </g>
+  </g>
+</svg>
