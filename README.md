@@ -7,7 +7,7 @@
   <a href="#áreas-de-trabajo">Áreas de trabajo</a> ·
   <a href="#cómo-trabajamos">Cómo trabajamos</a> ·
   <a href="#proyecto-loja-gas">Proyecto Loja Gas</a> ·
-  <a href="#recorrido-por-rol">Recorrido por rol</a> ·
+  <a href="#aportes-por-rol">Aportes por rol</a> ·
   <a href="https://discord.gg/hUxqeHwhD">Consultas en Discord</a>
 </p>
 <p align="center">
@@ -63,22 +63,51 @@ Una jefatura comercial quiere saber en qué sectores conviene revisar la cobertu
 | [documentos/](https://github.com/Jeank935/Velo/tree/main/documentos) | Documento de Arquitectura de Software (DAS), informe de UX/UI e informe de identidad visual. |
 | [diagramas/secuencia/](https://github.com/Jeank935/Velo/tree/main/diagramas/secuencia) | Diagramas de los seis módulos, agrupados de M1 a M6. Permiten seguir una operación desde que el usuario la solicita hasta que recibe el resultado. |
 | [linajeDatos/](https://github.com/Jeank935/Velo/blob/main/linajeDatos/linaje.md) | Origen, transformación y uso de los datos que alimentan los indicadores y las capas del mapa. |
-| [prototipo/](https://github.com/Jeank935/Velo/tree/main/prototipo) | Mapa de capacidades, propuesta de inicio de sesión y versiones del prototipo web. Para la demostración, descargar el HTML v5 y abrirlo en el navegador. |
+| [prototipo/](https://github.com/Jeank935/Velo/tree/main/prototipo) | Mapa de capacidades, propuesta de inicio de sesión y versiones del prototipo web. El prototipo v5 reúne el mapa, los filtros y el tablero en un archivo HTML. |
 | [assets/](https://github.com/Jeank935/Velo/tree/main/assets) | Recursos gráficos que identifican al equipo en GitHub. |
 
-### Cómo se organizaría el código
+### El monorepo propuesto en el capítulo 
 
-El apartado 8.3 de la versión de trabajo del DAS propone un monorepo. La rama pública reúne los artefactos del primer bimestre. La siguiente distribución guía el desarrollo previsto.
+Un monorepo es un único repositorio Git donde el equipo mantiene varias partes de un producto. En Loja Gas, la aplicación web, el conector con Odoo y las consultas geográficas tendrían sus propias carpetas, pero compartirían el historial de cambios. Si el equipo añade el período de consulta a un indicador, podría revisar en un mismo cambio la definición del dato, la respuesta de la API y la etiqueta que aparece en el tablero. Cada servicio conservaría su propia responsabilidad y podría desplegarse por separado.
 
-| Ruta propuesta | Responsabilidad en la aplicación |
-| --- | --- |
-| `clients/` | Presentación. El cliente web reúne el mapa, los filtros y el tablero que utiliza la jefatura. |
-| `services/` | Servicios de identidad, acceso, integración con Odoo, análisis geográfico y apoyo a decisiones. Aquí se sitúa también el motor de recomendaciones previsto. |
-| `shared/common-libs/` | Contratos de datos, reglas comunes de autorización y registro de eventos que utilizan varios servicios. |
-| `data/` | Esquemas geográficos en PostgreSQL/PostGIS y vistas analíticas para consultar indicadores por zona y período. |
-| `platform/` | Herramientas de desarrollo y simulación de APIs para trabajar con datos de prueba. |
-| `infrastructure/` | Configuración de entornos y contenedores para ejecutar los componentes. |
-| `ci-cd/` | Flujos previstos para probar, construir y desplegar las versiones de la aplicación. |
+El árbol del apartado 8.3 representa la organización prevista para el desarrollo. La tabla anterior enlaza los artefactos que se pueden consultar en la rama pública durante el primer bimestre.
+
+```text
+system-monorepo/
+├── clients/                                  # [CAPA 1: PRESENTACIÓN]
+│   ├── smartphone-app/                       # React Native (Móvil)
+│   └── web-gateway/                          # Cliente Web / SPA (Mapas y Dashboards)
+├── services/                                 # [CAPA 2: NEGOCIO Y ACCESO]
+│   ├── lightweight-proxy/                    # Proxy de entrada (On-Premise / Cloud)
+│   ├── identity-auth-service/                # Identity Server (SSO / SAML2 + LDAP/AD)
+│   ├── api-gateway/                          # Enrutamiento, Auth, RBAC y filtro territorial
+│   ├── territorial-intelligence-service/     # Cobertura, concentración y análisis competitivo
+│   ├── spatial-analytics-gis-service/        # Motor GIS (densidad, cobertura, áreas, capas)
+│   ├── commercial-info-service/              # Ventas, clientes, distribuidores y tableros
+│   ├── decision-support-service/             # Indicadores, expansión y posicionamiento
+│   ├── loja-gas-api-consumer-service/       # Consumo de API de Loja Gas (datos de Odoo)
+│   ├── geocoding-maps-service/               # Geocodificación y servicios de mapas/tiles
+│   └── ai-recommendation-engine/             # IA de análisis y recomendación
+├── platform/                                 # [CAPA 3: PLATAFORMA]
+│   └── development-tools/                    # Scripts, mocks de API, linters y utilidades dev
+├── infrastructure/                           # [CAPA 4: INFRAESTRUCTURA]
+│   ├── cloud-config/                         # Configuraciones de entorno y red
+│   └── container-runtime/                    # Dockerfiles, compose y manifiestos de runtime
+├── data/                                     # [CAPA 5: DATOS]
+│   ├── postgresql-spatial/                   # Esquemas, migraciones e índices espaciales
+│   └── analytical-stores/                    # Vistas/tablas analíticas, límites y auditoría
+├── shared/                                   # [CAPA 6: MÓDULOS COMPARTIDOS]
+│   └── common-libs/                          # Contratos de datos, RBAC, LOPDP y logger
+├── ci-cd/                                    # [CAPA 7: DEVOPS]
+│   └── workflows/                            # Pipelines de pruebas, build y despliegue
+└── README.md
+```
+
+### Cómo colaboran los componentes
+
+El diseño contempla dos momentos. Durante la sincronización, el conector de Loja Gas lee de Odoo los registros autorizados. La capa de datos los relaciona con el territorio y prepara los indicadores por zona y período. Cuando una jefatura consulta la cobertura, el cliente web envía esos filtros a la API. La API comprueba los permisos del usuario y el servicio territorial consulta el indicador preparado. Esta separación evita que cada cambio de filtro en el mapa origine una nueva consulta al sistema transaccional.
+
+Para el asistente de recomendaciones se propone el mismo límite territorial. Una herramienta de lectura mediante MCP solicitaría al servicio de apoyo a decisiones los indicadores que la persona puede consultar. La credencial de Odoo se mantendría en el conector. Si faltan recorridos en un período, la recomendación debe identificar esa limitación antes de sugerir una revisión en campo.
 
 ### Relación con el modelo 4+1 de Kruchten
 
@@ -90,22 +119,21 @@ El apartado 8.3 de la versión de trabajo del DAS propone un monorepo. La rama p
 | **Despliegue o física** | El capítulo 9 sitúa la ejecución de los componentes. La propuesta de infraestructura permite discutir dónde se aloja la API y desde qué servicio se establece la conexión con Odoo. |
 | **Escenarios (+1)** | Los casos de uso del capítulo 4 enlazan las vistas con una tarea de negocio. Seleccionar una zona y consultar su cobertura permite pasar del objetivo de la jefatura al diagrama de secuencia, los componentes y la pantalla correspondiente. |
 
-## Recorrido por rol
+## Aportes por rol
 
-Para la exposición, seguimos una misma pregunta de principio a fin: **¿qué sectores de mi territorio conviene revisar según la actividad de distribución registrada?**
+Los seis roles contribuyen a una misma consulta de cobertura. La columna de documentación vincula cada responsabilidad con un artefacto del proyecto.
 
-| Rol | Aporte a la organización del software | Qué mostrar y explicar |
+| Rol | Aporte a la organización del software | Documentación |
 | --- | --- | --- |
-| **Arquitecto · Sergi Montaño** | Relaciona las capacidades del negocio con los componentes y delimita las dependencias entre presentación, servicios y datos. | Abrir el DAS en el capítulo 8 y seguir la consulta desde el visor hasta el servicio de análisis territorial. Indicar qué responsabilidad tiene cada componente. [Documentos de arquitectura](https://github.com/Jeank935/Velo/tree/main/documentos) |
-| **UX/UI · Eric Toledo** | Define el recorrido de consulta y los criterios visuales para que la jefatura identifique la zona, interprete la leyenda y entienda el resultado. | Abrir el informe de identidad visual junto al prototipo. Elegir una zona y explicar cómo se reconoce la selección en la pantalla. [Informe de identidad visual](https://github.com/Jeank935/Velo/blob/main/documentos/LOJAGAS_Informe_Identidad_Visual_Design_System_v5.docx) |
-| **Front-end · Steven Benavides** | Organiza la interacción entre filtros, mapa y tablero de la capa de presentación. El prototipo HTML permite observar el comportamiento previsto del cliente web. | Abrir el HTML v5, seleccionar un territorio y mostrar qué cambia en el mapa y en los indicadores. [Prototipo v5](https://github.com/Jeank935/Velo/blob/main/prototipo/LOJAGAS_Prototipo_v5.html) |
-| **Back-end · Pedro Yepez** | Delimita el conector de Odoo y los servicios que preparan y entregan los resultados comerciales. Los contratos compartidos definen qué solicita y qué recibe cada consumidor. | Abrir la secuencia de integración y señalar quién inicia la lectura, qué componente recibe los registros y cuándo quedan disponibles para consulta. [Secuencia de integración con Odoo](https://github.com/Jeank935/Velo/blob/main/diagramas/secuencia/M4/C4.1.svg) |
-| **Base de datos · Andy Veintimilla** | Define cómo pasan los registros de origen a las estructuras analíticas y qué relación permite agruparlos por territorio. | Abrir el informe de linaje y seguir un dato de distribución desde Odoo hasta el indicador. Explicar cómo influye un registro sin territorio válido en la interpretación de la cobertura. [Linaje de datos](https://github.com/Jeank935/Velo/blob/main/linajeDatos/linaje.md) |
-| **Seguridad · Jean Cuenca** | Vincula el permiso territorial con la API y el manejo de credenciales con el conector de Odoo. Para el futuro asistente propone que una herramienta MCP consulte indicadores agregados con los permisos de la persona que hace la pregunta. | Abrir el caso de perfiles y contrastarlo con los controles del capítulo 12 del DAS de trabajo. Explicar qué comprobaría la API si una jefatura solicita información de otro cantón y por qué el asistente solo necesita el indicador autorizado. [Secuencia de perfiles](https://github.com/Jeank935/Velo/blob/main/diagramas/secuencia/M6/C6.3.svg) |
+| **Arquitecto · Sergi Montaño** | Relaciona las capacidades del negocio con los componentes y delimita las dependencias entre presentación, servicios y datos. | [Documentos de arquitectura](https://github.com/Jeank935/Velo/tree/main/documentos) |
+| **UX/UI · Eric Toledo** | Define el recorrido de consulta y los criterios visuales para que la jefatura identifique la zona, interprete la leyenda y entienda el resultado. | [Informe de identidad visual](https://github.com/Jeank935/Velo/blob/main/documentos/LOJAGAS_Informe_Identidad_Visual_Design_System_v5.docx) |
+| **Front-end · Steven Benavides** | Organiza la interacción entre filtros, mapa y tablero de la capa de presentación. El prototipo HTML permite observar el comportamiento previsto del cliente web. | [Prototipo v5](https://github.com/Jeank935/Velo/blob/main/prototipo/LOJAGAS_Prototipo_v5.html) |
+| **Back-end · Pedro Yepez** | Delimita el conector de Odoo y los servicios que preparan y entregan los resultados comerciales. Los contratos compartidos definen qué solicita y qué recibe cada consumidor. | [Secuencia de integración con Odoo](https://github.com/Jeank935/Velo/blob/main/diagramas/secuencia/M4/C4.1.svg) |
+| **Base de datos · Andy Veintimilla** | Define cómo pasan los registros de origen a las estructuras analíticas y qué relación permite agruparlos por territorio. | [Linaje de datos](https://github.com/Jeank935/Velo/blob/main/linajeDatos/linaje.md) |
+| **Seguridad · Jean Cuenca** | Vincula el permiso territorial con la API y el manejo de credenciales con el conector de Odoo. Para el futuro asistente propone que una herramienta MCP consulte indicadores agregados con los permisos de la persona que hace la pregunta. | [Secuencia de perfiles](https://github.com/Jeank935/Velo/blob/main/diagramas/secuencia/M6/C6.3.svg) |
 
 ## Conversemos
 
 ¿Tienes una consulta sobre Velo o nuestra forma de trabajar? Puedes escribirnos en Discord.
 
 <a href="https://discord.gg/hUxqeHwhD"><img src="https://img.shields.io/badge/Discord-Haznos_una_consulta-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Haznos una consulta en Discord"></a>
-
