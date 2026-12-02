@@ -9,11 +9,10 @@
 
 | Campo | Información |
 | :--- | :--- |
-| **Nombre del estudiante:** | `[Nombre completo del estudiante]` |
-| **Paralelo:** | `[Paralelo]` |
+| **Nombre del estudiante:** | `Hansell Steven Benavides Jumbo` |
 | **Nombre del equipo / Proyecto:** | Lojagas — Sistema de Analítica Geográfica Comercial y Operativa (Integración con Odoo ERP) |
 | **Rol desempeñado:** | Front-end (Ingeniería de la Capa de Presentación) |
-| **Fecha de entrega:** | `[Fecha de entrega]` |
+| **Fecha de entrega:** | `02/12/2026` |
 
 ---
 
