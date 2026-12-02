@@ -35,6 +35,36 @@ El control 8.24 de ISO/IEC 27002:2022 orienta el uso de la criptografía. Cuando
 | **12.2. Seguridad de aplicaciones web** | Proteger los canales de comunicación y mantener la credencial de Odoo bajo control del conector. | Verificar que las conexiones establezcan TLS y que la credencial esté ausente del navegador, las respuestas de la API y los registros de diagnóstico. |
 
 
+## Selección del visor para el análisis territorial
+
+La matriz compara cuatro opciones para Loja y Zamora Chinchipe. Cada criterio se califica de 1 a 5. Para calcular los puntos, se multiplica el peso por la nota y se divide entre cinco. Por ejemplo, una nota de 4 en un criterio de 30 puntos aporta 24.
+
+![Comparativa de visores territoriales. MapLibre con capas propias 92, Leaflet 85, MapLibre con MapTiler Cloud 81 y SVG del prototipo 76, sobre 100.](imagenes/comparativa-mapas-loja-gas.png)
+
+| Parámetro | Peso | Qué evalúa y por qué importa |
+| --- | ---: | --- |
+| **Seguridad y privacidad de los datos** («Privacidad» en la gráfica) | **30 %** | Cuánto control tiene Loja Gas sobre los datos que salen de la plataforma. Por ejemplo, si el visor puede cargar el mapa y sus recursos sin revelar recorridos ni zonas consultadas a un proveedor externo. Tiene el peso mayor porque la información comercial debe mantenerse bajo control de la empresa. |
+| **Análisis territorial** | **25 %** | Qué tan bien el visor muestra y permite comparar límites, recorridos e indicadores por zona. Por ejemplo, una jefatura necesita distinguir los sectores con actividad registrada para decidir dónde revisar la cobertura. |
+| **Escalabilidad** | **20 %** | Qué tan bien se adapta el diseño cuando crecen los puntos o las capas. Se valora poder enviar partes del mapa mediante teselas vectoriales MVT. Así cada consulta puede trabajar con menos datos a la vez. |
+| **Facilidad de implementación** | **15 %** | Cuánto trabajo requiere poner en marcha el visor e integrarlo con la API. Se consideran la configuración, los formatos y los componentes necesarios. Una opción sencilla permite entregar antes el primer visor de dos provincias. |
+| **Operación** | **10 %** | Qué trabajo queda después de publicar la plataforma. Incluye actualizar la cartografía, aplicar parches y gestionar la disponibilidad del mapa. Las capas propias dan control sobre su publicación y el equipo asume su mantenimiento. |
+
+### Puntajes de diseño
+
+Las notas son una evaluación de arquitectura. Se supone que las capas comerciales se sirven desde la API de Loja Gas en las opciones de producción. La autorización por rol y territorio se comprobará en la API con cualquier visor.
+
+| Alternativa | Privacidad | Análisis | Escala | Implementación | Operación | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **MapLibre GL JS con capas propias y PostGIS** | 5 | 5 | 5 | 3 | 4 | **92/100** |
+| Leaflet con GeoJSON propio y PostGIS | 5 | 4 | 3 | 5 | 4 | 85/100 |
+| MapLibre con mapa base de MapTiler Cloud y PostGIS | 3 | 5 | 5 | 4 | 3 | 81/100 |
+| SVG del prototipo | 5 | 3 | 2 | 5 | 4 | 76/100 |
+
+**Primera opción a probar.** MapLibre con capas propias obtiene el mayor puntaje por su compatibilidad con las teselas vectoriales previstas en el DAS, su capacidad de representar varias capas y el control sobre su alojamiento. Leaflet ofrece una alternativa más sencilla para una primera entrega con límites y pocos indicadores en GeoJSON. [MapLibre](https://maplibre.org/maplibre-style-spec/sources/) · [PostGIS y MVT](https://postgis.net/docs/ST_AsMVT.html) · [Leaflet y GeoJSON](https://leafletjs.com/examples/geojson/)
+
+**Pruebas antes de confirmar la elección.** Los objetivos del DAS son renderizar 10 000 puntos en menos de 2 segundos y actualizar los filtros en menos de 500 ms con el cifrado habilitado. Para las capas propias se verificará que el visor haga cero solicitudes a proveedores cartográficos externos. Con dos perfiles de territorios distintos se comprobará que el mapa, las teselas y el CSV solo incluyan datos autorizados.
+
+
 ## Referencias ISO del DAS
 
 | Norma | Por qué la usamos |
