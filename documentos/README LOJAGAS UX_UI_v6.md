@@ -1,8 +1,10 @@
 # Mi intervención UX/UI en LOJAGAS
 
-Mi aporte fue convertir los requisitos del equipo en recorridos para consultar cobertura, analizar ventas, revisar registros y comparar oportunidades. Definí la organización de las pantallas, los criterios visuales y las interacciones que se podían comprobar en el prototipo.
+La intervención de ingeniería UX/UI en LOJAGAS tuvo como objetivo transformar los requisitos de la plataforma de analítica geográfica comercial y operativa en una interfaz orientada a tareas como consultar la cobertura territorial, analizar ventas y comparar oportunidades de expansión. El trabajo incluyó la revisión de 18 casos de uso, la organización de seis módulos, el levantamiento de la identidad visual y el diseño de recorridos según el perfil de usuario.
 
-Para ver la demo, descarga el HTML desde GitHub y ábrelo en el navegador. **[Prototipo v6 de Loja y Zamora Chinchipe](https://github.com/Jeank935/Velo/blob/50b01951e4ceeaeaaba4655021fc4b18596046a4/prototipo/LOJAGAS_Prototipo_v6_Loja_Zamora.html)**.
+Los hallazgos de la auditoría del prototipo v5 guiaron la reconstrucción de v6, con énfasis en simplificar la navegación y los filtros. Las comprobaciones funcionales y de adaptación documentan el comportamiento del prototipo en los escenarios evaluados. La evaluación de usabilidad con usuarios representativos queda pendiente.
+
+Para ver la demostracion del prototipo demo, descarga el HTML desde GitHub y ábrelo en el navegador. **[Prototipo v6 de Loja y Zamora Chinchipe](https://github.com/Jeank935/Velo/blob/50b01951e4ceeaeaaba4655021fc4b18596046a4/prototipo/LOJAGAS_Prototipo_v6_Loja_Zamora.html)**.
 
 ## Del levantamiento a la validación
 
