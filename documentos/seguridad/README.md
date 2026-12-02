@@ -37,9 +37,9 @@ El control 8.24 de ISO/IEC 27002:2022 orienta el uso de la criptografía. Cuando
 
 ## Selección del visor para el análisis territorial
 
-La matriz compara cuatro opciones para Loja y Zamora Chinchipe. Cada criterio se califica de 1 a 5. Para calcular los puntos, se multiplica el peso por la nota y se divide entre cinco. Por ejemplo, una nota de 4 en un criterio de 30 puntos aporta 24.
+La matriz compara cuatro opciones para Loja y Zamora Chinchipe. Cada criterio se puntúa directamente hasta su máximo. Los puntos de los cinco criterios se suman para obtener el resultado sobre 100. Por ejemplo, 12/25 en análisis territorial aporta 12 puntos al total.
 
-![Comparativa de visores territoriales. MapLibre con capas propias 92, Leaflet 85, MapLibre con MapTiler Cloud 81 y SVG del prototipo 76, sobre 100.](imagenes/comparativa-mapas-loja-gas.png)
+![Comparativa de visores para Loja Gas. MapLibre GL JS 87/100; Leaflet 80/100; MapLibre + MapTiler Cloud 76/100; SVG del prototipo 63/100.](imagenes/comparativa-mapas-loja-gas.png)
 
 | Parámetro | Peso | Qué evalúa y por qué importa |
 | --- | ---: | --- |
@@ -51,14 +51,19 @@ La matriz compara cuatro opciones para Loja y Zamora Chinchipe. Cada criterio se
 
 ### Puntajes de diseño
 
-Las notas son una evaluación de arquitectura. Se supone que las capas comerciales se sirven desde la API de Loja Gas en las opciones de producción. La autorización por rol y territorio se comprobará en la API con cualquier visor.
+Los puntos son una estimación de diseño para el alcance de Loja Gas. El criterio de privacidad evalúa el control sobre el alojamiento y el envío de datos a terceros. Para aprobar cualquier visor se deberá verificar que la API respete los permisos por rol y territorio.
 
-| Alternativa | Privacidad | Análisis | Escala | Implementación | Operación | Total |
+| Alternativa | Privacidad /30 | Análisis /25 | Escala /20 | Implementación /15 | Operación /10 | Total /100 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **MapLibre GL JS con capas propias y PostGIS** | 5 | 5 | 5 | 3 | 4 | **92/100** |
-| Leaflet con GeoJSON propio y PostGIS | 5 | 4 | 3 | 5 | 4 | 85/100 |
-| MapLibre con mapa base de MapTiler Cloud y PostGIS | 3 | 5 | 5 | 4 | 3 | 81/100 |
-| SVG del prototipo | 5 | 3 | 2 | 5 | 4 | 76/100 |
+| **MapLibre GL JS con capas propias y PostGIS** | 30 | 23 | 18 | 9 | 7 | **87** |
+| Leaflet con GeoJSON propio y PostGIS | 30 | 19 | 12 | 12 | 7 | 80 |
+| MapLibre con mapa base de MapTiler Cloud y PostGIS | 18 | 23 | 18 | 11 | 6 | 76 |
+| SVG del prototipo | 30 | 12 | 6 | 10 | 5 | 63 |
+
+- **MapLibre con capas propias.** Recibe 23/25 en análisis y 18/20 en escala porque admite varias capas y teselas MVT. La preparación y el mantenimiento de esas capas requieren trabajo del equipo.
+- **Leaflet.** Recibe 12/15 en implementación porque GeoJSON simplifica el arranque. La configuración evaluada recibe 12/20 en escala, pues a medida que crece el volumen hay que simplificar o dividir las capas que descarga el navegador.
+- **MapLibre con MapTiler Cloud.** El visor conserva los mismos puntos en análisis y escala. El fondo listo para usar mejora la implementación, mientras que el servicio externo reduce el control sobre las solicitudes cartográficas.
+- **SVG del prototipo.** Recibe 30/30 en privacidad porque la cartografía regional se carga localmente. Recibe 12/25 en análisis y 6/20 en escala porque el prototipo cubre una vista regional con datos sintéticos y requeriría trabajo propio para ampliar las capas y cargar los datos por partes. El HTML ya existe, pero la integración con la API y el mantenimiento del visor también requieren trabajo.
 
 **Primera opción a probar.** MapLibre con capas propias obtiene el mayor puntaje por su compatibilidad con las teselas vectoriales previstas en el DAS, su capacidad de representar varias capas y el control sobre su alojamiento. Leaflet ofrece una alternativa más sencilla para una primera entrega con límites y pocos indicadores en GeoJSON. [MapLibre](https://maplibre.org/maplibre-style-spec/sources/) · [PostGIS y MVT](https://postgis.net/docs/ST_AsMVT.html) · [Leaflet y GeoJSON](https://leafletjs.com/examples/geojson/)
 
