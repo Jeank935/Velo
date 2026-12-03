@@ -4,14 +4,14 @@ La intervención de ingeniería UX/UI en LOJAGAS tuvo como objetivo transformar 
 
 Los hallazgos de la auditoría del prototipo v5 guiaron la reconstrucción de v6, con énfasis en simplificar la navegación y los filtros. Las comprobaciones funcionales y de adaptación documentan el comportamiento del prototipo en los escenarios evaluados. La evaluación de usabilidad con usuarios representativos queda pendiente.
 
-Para ver la demostracion del prototipo demo, descarga el HTML desde GitHub y ábrelo en el navegador. **[Prototipo v6 de Loja y Zamora Chinchipe](https://github.com/Jeank935/Velo/blob/50b01951e4ceeaeaaba4655021fc4b18596046a4/prototipo/LOJAGAS_Prototipo_v6_Loja_Zamora.html)**.
+Para consultar la demostración del prototipo, se debe descargar el archivo HTML desde GitHub y abrirlo en el navegador. **[Prototipo v6 de Loja y Zamora Chinchipe](https://github.com/Jeank935/Velo/blob/50b01951e4ceeaeaaba4655021fc4b18596046a4/prototipo/LOJAGAS_Prototipo_v6_Loja_Zamora.html)**.
 
 ## Del levantamiento a la validación
 
-1. **Requisitos y perfiles.** Revisé el mapa de capacidades y los 18 casos de uso del equipo. Identifiqué la tarea de cada perfil, la información que necesitaba y el resultado que debía poder consultar. Por ejemplo, una jefatura comercial debe poder seleccionar un territorio, interpretar el mapa y revisar la cobertura.
-2. **Arquitectura de información.** Desde el prototipo de alta fidelidad hasta v3 organicé el trabajo en seis módulos independientes y una pantalla de inicio. Elegí navegación lateral para mantener los módulos a la vista, el mapa como pieza central del análisis territorial y tarjetas, gráficos o tablas según se necesitara resumir, comparar o consultar detalle.
-3. **Levantamiento visual y diseño v5.** Extraje los colores del CSS e inventarié el logotipo, la iconografía y los componentes existentes. Documenté el uso del mismo logo SVG en la barra lateral y el acceso, y de Inter para distinguir títulos, cifras y etiquetas. Unifiqué filtros, botones, tarjetas y estados para que se reconocieran entre pantallas. [Informe de identidad visual v5](https://github.com/Jeank935/Velo/blob/50b01951e4ceeaeaaba4655021fc4b18596046a4/documentos/LOJAGAS_Informe_Identidad_Visual_Design_System_v5.docx).
-4. **Auditoría v5 y reconstrucción v6.** Detecté que las pestañas con códigos CU condicionaban filtros y capas, y que los avisos interrumpían operaciones repetitivas. Llevé las funciones a controles de cada módulo, mantuve provincia y cantón como contexto compartido y agrupé opciones secundarias en «Más filtros». El acceso demo pasó a abrirse bajo demanda y el menú se adaptó al perfil.
+1. **Requisitos y perfiles.** Se revisaron el mapa de capacidades y los 18 casos de uso del equipo para identificar la tarea de cada perfil, la información necesaria y el resultado que debía poder consultar. Por ejemplo, una jefatura comercial debe poder seleccionar un territorio, interpretar el mapa y revisar la cobertura.
+2. **Arquitectura de información.** La evolución desde el prototipo de alta fidelidad hasta v3 permitió organizar el trabajo en seis módulos independientes y una pantalla de inicio. Se adoptó la navegación lateral para mantener los módulos a la vista, el mapa como pieza central del análisis territorial y tarjetas, gráficos o tablas según la necesidad de resumir, comparar o consultar información detallada.
+3. **Levantamiento visual y diseño v5.** Se extrajeron los colores del CSS y se inventariaron el logotipo, la iconografía y los componentes existentes. Se documentó la aplicación del mismo logotipo SVG en la barra lateral y la pantalla de acceso, así como el uso de la tipografía Inter para distinguir títulos, cifras y etiquetas. Se unificaron los patrones de filtros, botones, tarjetas y estados para que fueran reconocibles entre pantallas. [Informe de identidad visual v5](https://github.com/Jeank935/Velo/blob/50b01951e4ceeaeaaba4655021fc4b18596046a4/documentos/LOJAGAS_Informe_Identidad_Visual_Design_System_v5.docx).
+4. **Auditoría v5 y reconstrucción v6.** La auditoría identificó que las pestañas con códigos CU condicionaban los filtros y las capas, y que los avisos interrumpían operaciones repetitivas. La reconstrucción trasladó las funciones a controles específicos de cada módulo, conservó la provincia y el cantón como contexto compartido y agrupó las opciones secundarias en «Más filtros». El acceso de demostración pasó a abrirse bajo demanda y el menú se adaptó al perfil.
 5. **Verificación.** La validación original de v6 reportó **14/14 comprobaciones automatizadas** con Playwright en Chromium y **28 comprobaciones de adaptación** en siete vistas y cuatro resoluciones.
 
 ### Paleta aplicada en la interfaz
@@ -36,12 +36,12 @@ flowchart LR
 
 La leyenda combina color y forma para distinguir clientes (círculos), distribuidores (rombos) y competidores (cuadrados). La revisión de contraste en v5 señaló que cian y ámbar sobre blanco requerían ajustes para texto normal.
 
-## Qué muestro en la demo
+## Recorrido de demostración del prototipo
 
-Selecciono **«Inicia sesión demo»** → **Administración del Sistema** → **«Entrar a demo sin credenciales»**. En **Inteligencia territorial** elijo Loja y reviso la cobertura. Luego paso a **Analítica geoespacial** para comprobar que la provincia se conserva y explorar las capas.
+El recorrido comienza con **«Inicia sesión demo»** → **Administración del Sistema** → **«Entrar a demo sin credenciales»**. En **Inteligencia territorial** se selecciona Loja y se consulta la cobertura. A continuación, se accede a **Analítica geoespacial** para verificar que la provincia seleccionada se conserva y explorar las capas del mapa.
 
 <details>
-<summary>Explorar los otros módulos de la demo</summary>
+<summary>Funciones de los demás módulos del prototipo</summary>
 
 - **Información comercial y Toma de decisiones** muestran consultas de ventas, clientes y distribuidores, y comparación de oportunidades con ponderaciones.
 - **Integración y calidad y Experiencia y acceso** muestran sincronización simulada, revisión de registros, preferencias y navegación por perfil.
@@ -49,10 +49,10 @@ Selecciono **«Inicia sesión demo»** → **Administración del Sistema** → *
 </details>
 
 <details>
-<summary>Comprobar la corrección de «Más filtros»</summary>
+<summary>Comprobación de la corrección de «Más filtros»</summary>
 
-1. En **Inteligencia territorial**, abre **«Más filtros»**.
-2. Cambia el **«Período de muestra»** y comprueba que el panel permanece abierto.
+1. En **Inteligencia territorial**, se abre **«Más filtros»**.
+2. Se cambia el **«Período de muestra»** y se verifica que el panel permanezca abierto.
 
 Durante la validación original de v6, el panel se cerraba al cambiar una selección. Se corrigió el defecto y se repitió la batería automatizada.
 
