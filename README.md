@@ -142,3 +142,7 @@ Los seis roles contribuyen a una misma consulta de cobertura. La columna de docu
 ¿Tienes una consulta sobre Velo o nuestra forma de trabajar? Puedes escribirnos en Discord.
 
 <a href="https://discord.gg/hUxqeHwhD"><img src="https://img.shields.io/badge/Discord-Haznos_una_consulta-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Haznos una consulta en Discord"></a>
+
+## Diagrama de Despliegue
+<img width="7780" height="3610" alt="LojaGas-UML-Enganches" src="https://github.com/user-attachments/assets/baf8b448-bf58-4b7d-9eb7-8a106d687e4b" />
+
