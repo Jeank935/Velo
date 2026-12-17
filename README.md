@@ -146,3 +146,4 @@ Los seis roles contribuyen a una misma consulta de cobertura. La columna de docu
 ## Diagrama de Despliegue
 <img width="7780" height="3610" alt="LojaGas-UML-Enganches" src="https://github.com/user-attachments/assets/baf8b448-bf58-4b7d-9eb7-8a106d687e4b" />
 
+Copyright
