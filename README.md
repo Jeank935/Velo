@@ -159,4 +159,21 @@ El [flujo de GitHub Actions](.github/workflows/sonarqube.yml) ejecuta el anális
 
 Para habilitar los avisos, crea un webhook en el canal de Discord del equipo y guarda su URL en **Settings → Secrets and variables → Actions** de GitHub con el nombre `DISCORD_WEBHOOK_URL`. Después puedes ejecutar el flujo de SonarQube manualmente desde `main`. El envío usa ese secreto y los fallos de Discord se registran por separado del resultado del análisis.
 
-Copyright
+## SonarQube y notificaciones en Discord
+
+GitHub Actions ejecuta el análisis de SonarQube en cada push a `main`, al abrir o actualizar un pull request, y cuando se inicia el flujo manualmente desde la pestaña **Actions**.
+
+El flujo espera el resultado del **Quality Gate**, que evalúa el código según los criterios de calidad y seguridad configurados en SonarQube. Si el análisis falla o el Quality Gate se rechaza, GitHub Actions marca la ejecución como fallida. La acción de SonarQube está fijada al SHA completo de un commit para mantener una versión reproducible del análisis.
+
+En `main`, GitHub Actions envía al canal `#devops-sonarqube` un aviso con el resultado y un enlace a la ejecución. Así, el equipo puede consultar los registros directamente desde Discord. Si el envío del aviso falla, el resultado del análisis se conserva y el fallo de la notificación queda registrado por separado.
+
+### Configuración
+
+El flujo se define en [`.github/workflows/sonarqube.yml`](.github/workflows/sonarqube.yml) y utiliza dos secretos de GitHub Actions.
+
+| Secreto | Función |
+|---|---|
+| `SONAR_TOKEN` | Autentica el análisis en SonarQube. |
+| `DISCORD_WEBHOOK_URL` | Permite enviar avisos al canal de Discord del equipo. |
+
+Los valores se guardan en **Settings → Secrets and variables → Actions** del repositorio.
