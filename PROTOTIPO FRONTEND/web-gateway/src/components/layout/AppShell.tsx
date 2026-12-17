@@ -21,8 +21,17 @@ import { ModalDialog } from '@/components/ui/ModalDialog';
 import { ToastHost } from '@/components/ui/ToastHost';
 import { WarehouseDrawer } from '@/components/map/WarehouseDrawer';
 import type { ModuleDefinition, RoleId } from '@/shared/contracts';
-import { getModuleByPath, isModulePermitted, MODULES, ROLES } from '@/shared/rbac/roles';
+import { canViewOperationalDetail } from '@/shared/lopdp/privacy';
+import {
+  getModuleByPath,
+  getTerritoryScopeLabel,
+  isModulePermitted,
+  MODULES,
+  ROLES,
+} from '@/shared/rbac/roles';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useFilterStore } from '@/stores/useFilterStore';
+import { useRbacPolicyStore } from '@/stores/useRbacPolicyStore';
 import { useUiStore } from '@/stores/useUiStore';
 
 const MODULE_ICONS: Record<ModuleDefinition['icon'], React.ReactNode> = {
@@ -44,6 +53,7 @@ export function AppShell() {
 
   const mobileSidebarOpen = useUiStore((s) => s.mobileSidebarOpen);
   const setMobileSidebarOpen = useUiStore((s) => s.setMobileSidebarOpen);
+  const closeWarehouseDrawer = useUiStore((s) => s.closeWarehouseDrawer);
   const liveAnnouncement = useUiStore((s) => s.liveAnnouncement);
   const addToast = useUiStore((s) => s.addToast);
 
@@ -53,8 +63,12 @@ export function AppShell() {
 
   const role: RoleId = session?.role ?? 'invitado';
   const roleInfo = ROLES[role];
+  const effectiveViews = useRbacPolicyStore((s) => s.viewsByRole[role]);
+  const effectiveTerritory = useRbacPolicyStore((s) => s.territoryByRole[role]);
+  const territoryByRole = useRbacPolicyStore((s) => s.territoryByRole);
+  const viewsByRole = useRbacPolicyStore((s) => s.viewsByRole);
   const currentModule = getModuleByPath(location.pathname);
-  const permittedModules = MODULES.filter((m) => isModulePermitted(role, m.id));
+  const permittedModules = MODULES.filter((m) => isModulePermitted(role, m.id, effectiveViews));
 
   const handleOpenProfile = () => {
     setSelectedRoleDraft(role);
@@ -62,16 +76,30 @@ export function AppShell() {
   };
 
   const handleApplyRole = () => {
+    const nextTerritory = territoryByRole[selectedRoleDraft] ?? ROLES[selectedRoleDraft].defaultTerritory;
+    const nextViews = viewsByRole[selectedRoleDraft] ?? ROLES[selectedRoleDraft].views;
     switchRole(selectedRoleDraft);
+    useFilterStore
+      .getState()
+      .syncWithTerritory(nextTerritory, canViewOperationalDetail(selectedRoleDraft));
+    closeWarehouseDrawer();
     const nextModule = getModuleByPath(location.pathname);
-    if (!isModulePermitted(selectedRoleDraft, nextModule.id)) {
+    if (!isModulePermitted(selectedRoleDraft, nextModule.id, nextViews)) {
       navigate('/');
     }
     setProfileOpen(false);
-    addToast(`Perfil activo cambiado a ${ROLES[selectedRoleDraft].name}.`, 'good');
+    addToast(
+      `Perfil activo: ${ROLES[selectedRoleDraft].name} (${getTerritoryScopeLabel(
+        nextTerritory,
+        ROLES[selectedRoleDraft].accessLevel
+      )}).`,
+      'good'
+    );
   };
 
   const handleLogout = () => {
+    closeWarehouseDrawer();
+    useFilterStore.getState().resetFilters('all');
     setProfileOpen(false);
     logout();
     navigate('/login');
@@ -153,14 +181,19 @@ export function AppShell() {
 
         <div className="mt-auto rounded-[13px] border border-white/15 bg-white/[0.06] p-3.5">
           <div className="flex items-center gap-2 text-xs font-bold text-white">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#4CD9AA]" aria-hidden="true" />
-            <span>API Gateway simulado</span>
+            <span
+              className="inline-block h-2 w-2 rounded-full"
+              style={{ backgroundColor: roleInfo.accentColor === '#67768A' ? '#F4A713' : '#4CD9AA' }}
+              aria-hidden="true"
+            />
+            <span>{roleInfo.name}</span>
           </div>
           <p className="my-1.5 text-xs leading-relaxed text-[#AEBEDD]">
-            Datos reales Odoo (corte 14 dic 2026) con filtros territoriales y control RBAC/LOPDP.
+            Permiso: <strong className="text-white">{roleInfo.permissionLevel}</strong> · LOPDP:{' '}
+            <strong className="text-white">{roleInfo.accessLevel}</strong>
           </p>
           <small className="block text-[11px] text-[#93ACCE]">
-            LOJAGAS · web-gateway React
+            {getTerritoryScopeLabel(effectiveTerritory, roleInfo.accessLevel)}
           </small>
         </div>
       </aside>
@@ -190,8 +223,10 @@ export function AppShell() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <Badge variant={roleInfo.accessLevel === 'agregado' ? 'demo' : 'live'}>
-              {roleInfo.accessLevel === 'agregado' ? 'CORTE AGREGADO' : 'GATEWAY ODOO ACTIVO'}
+            <Badge variant={roleInfo.accessLevel === 'agregado' ? 'demo' : effectiveTerritory !== 'all' ? 'info' : 'live'}>
+              {effectiveTerritory !== 'all'
+                ? `ZONA ASIGNADA: ${effectiveTerritory.toUpperCase()}`
+                : roleInfo.badgeLabel}
             </Badge>
 
             <button
@@ -249,7 +284,7 @@ export function AppShell() {
       {/* Modal Perfil / Sesión */}
       <ModalDialog
         open={profileOpen}
-        title="Sesión y perfil de acceso"
+        title="Simulador de perfiles RBAC (Demo)"
         onClose={() => setProfileOpen(false)}
       >
         <div className="grid gap-4">
@@ -257,12 +292,14 @@ export function AppShell() {
             <LojagasLogo variant="color" className="h-10 w-24 object-contain" />
             <div className="min-w-0 text-xs text-[#53647A]">
               <p className="m-0 font-bold text-[#1E3264]">{session?.email}</p>
-              <p className="m-0">Ámbito: {roleInfo.territoryScope}</p>
+              <p className="m-0">
+                Ámbito activo: {getTerritoryScopeLabel(effectiveTerritory, roleInfo.accessLevel)}
+              </p>
             </div>
           </div>
 
           <p className="m-0 text-xs leading-relaxed text-[#53647A]">
-            Selecciona un perfil para validar los permisos RBAC, el nivel de detalle LOPDP y las vistas habilitadas en el API Gateway.
+            Selecciona un perfil para validar los permisos RBAC (<code>{roleInfo.permissionLevel}</code>), el nivel de detalle LOPDP y la restricción territorial aplicada en el API Gateway.
           </p>
 
           <label className="grid gap-1.5 text-xs font-bold text-[#1E3264]">
@@ -272,11 +309,15 @@ export function AppShell() {
               onChange={(e) => setSelectedRoleDraft(e.target.value as RoleId)}
               className="min-h-[44px] w-full rounded-[9px] border border-[#67768A] bg-white px-3 text-sm text-[#19263E]"
             >
-              {Object.values(ROLES).map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name} — ({r.accessLevel})
-                </option>
-              ))}
+              {Object.values(ROLES).map((r) => {
+                const terr = territoryByRole[r.id] ?? r.defaultTerritory;
+                const terrTag = terr === 'all' ? 'Regional' : `Solo ${terr}`;
+                return (
+                  <option key={r.id} value={r.id}>
+                    {r.name} — ({r.permissionLevel} · {r.accessLevel} · {terrTag})
+                  </option>
+                );
+              })}
             </select>
           </label>
 

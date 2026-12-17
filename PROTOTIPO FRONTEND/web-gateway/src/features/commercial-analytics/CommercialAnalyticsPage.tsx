@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Database, Download, Layers, LineChart, Truck } from 'lucide-react';
+import { Database, Download, Layers, LineChart, Lock, Truck } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -22,12 +22,25 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useCommercialAnalyticsQuery, useGisWarehousesQuery } from '@/services/api/endpoints';
-import { downloadSafeCsv, formatBandText, formatCurrency, formatNumber, formatPercent } from '@/shared/utils/format';
+import { getRoleCapabilities, ROLES } from '@/shared/rbac/roles';
+import {
+  downloadSafeCsv,
+  formatBandText,
+  formatCurrency,
+  formatNumber,
+  formatPercent,
+} from '@/shared/utils/format';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { useRbacPolicyStore } from '@/stores/useRbacPolicyStore';
 import { useUiStore } from '@/stores/useUiStore';
 
 const PIE_COLORS = ['#009DC0', '#F4A713', '#16835D', '#C83F49'];
 
 export default function CommercialAnalyticsPage() {
+  const role = useAuthStore((s) => s.session?.role ?? 'invitado');
+  const capabilities = getRoleCapabilities(role);
+  const effectiveTerritory = useRbacPolicyStore((s) => s.territoryByRole[role]);
+
   const { data, isLoading } = useCommercialAnalyticsQuery();
   const { data: gisMeta } = useGisWarehousesQuery();
   const openWarehouseDrawer = useUiStore((s) => s.openWarehouseDrawer);
@@ -72,6 +85,7 @@ export default function CommercialAnalyticsPage() {
   };
 
   const handleExportCsv = () => {
+    if (!capabilities.canExportCsv) return;
     downloadSafeCsv(
       `lojagas_comercial_${data.period}.csv`,
       ['Codigo Bodega', 'Bodega', 'Provincia', 'Localidad', 'Modalidad', 'Estado', 'Cupo Asignado', 'Consumido'],
@@ -92,21 +106,34 @@ export default function CommercialAnalyticsPage() {
   return (
     <div className="grid gap-4">
       <ModuleHero
-        overline="Cupos y operación (CU-3.1–3.3)"
+        overline="Cupos, ranking y operación (CU-3.1–3.3)"
         title="Información comercial"
-        description="Consulta cupos del período, desglose por producto GLP, cartera y recursos operativos registrados en la extracción de Odoo."
+        description={
+          effectiveTerritory !== 'all'
+            ? `Vista comercial delimitada a tu zona asignada (${effectiveTerritory}): cupos, producto líder por cantón y cartera.`
+            : 'Consulta cupos del período, desglose por producto GLP, ranking geográfico por zona, cartera y recursos operativos.'
+        }
+        accentColor={ROLES[role].accentColor}
         icon={<LineChart className="h-6 w-6" />}
         actions={
-          <Button variant="primary" onClick={handleExportCsv} disabled={sortedWarehouses.length === 0}>
-            <Download className="h-4 w-4" aria-hidden="true" />
-            Exportar CSV ({sortedWarehouses.length})
-          </Button>
+          capabilities.canExportCsv ? (
+            <Button variant="primary" onClick={handleExportCsv} disabled={sortedWarehouses.length === 0}>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Exportar CSV ({sortedWarehouses.length})
+            </Button>
+          ) : (
+            <Badge variant="demo">
+              <Lock className="mr-1 inline h-3 w-3" aria-hidden="true" />
+              Solo lectura ({ROLES[role].name})
+            </Badge>
+          )
         }
       />
 
       <DynamicFilterBar
         availableCantons={gisMeta?.availableCantons || []}
         availableProducts={gisMeta?.availableProducts || []}
+        availableDistributors={data.availableDistributors}
         totalMatching={data.warehouses.length}
       />
 
@@ -115,7 +142,7 @@ export default function CommercialAnalyticsPage() {
         <KpiCard
           label="Consumo sobre cupo asignado"
           value={data.exactPct !== null ? formatPercent(data.exactPct) : formatBandText(data.bandStart)}
-          caption={`Banda ${formatBandText(data.bandStart)} · ${formatNumber(data.contributors)} cupos conciliados`}
+          caption={`Banda ${formatBandText(data.bandStart)} · ${formatNumber(data.contributors)} cupos`}
           icon={<LineChart className="h-[18px] w-[18px]" />}
           highlight
         />
@@ -136,12 +163,12 @@ export default function CommercialAnalyticsPage() {
           icon={<Layers className="h-[18px] w-[18px]" />}
         />
         <KpiCard
-          label="Flota y cartera"
+          label={capabilities.canViewFinancials ? 'Flota y cartera financiera' : 'Flota autorizada (LOPDP)'}
           value={`${formatNumber(data.modelCounts.vehicle)} veh.`}
           caption={
             data.totalSaldoAdeudado !== null
               ? `${formatNumber(data.modelCounts.driver)} conductores · Cartera: ${formatCurrency(data.totalSaldoAdeudado)}`
-              : `${formatNumber(data.modelCounts.driver)} conductores autorizados`
+              : `${formatNumber(data.modelCounts.driver)} conductores · Saldos reservados (LOPDP)`
           }
           icon={<Truck className="h-[18px] w-[18px]" />}
         />
@@ -151,7 +178,7 @@ export default function CommercialAnalyticsPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.35fr_0.85fr]">
         <Card
           title="Cupo asignado vs consumido por producto GLP"
-          subtitle="Consolidado de cilindros según filtro activo"
+          subtitle="Consolidado de cilindros según filtro y alcance del rol activo"
         >
           {data.productBreakdown.length === 0 ? (
             <EmptyState
@@ -231,47 +258,64 @@ export default function CommercialAnalyticsPage() {
         </Card>
       </div>
 
-      {/* Tablas de resumen idénticas a v7.0 + Top Distribuidores */}
+      {/* Ranking geográfico por zona y producto líder (CU-3.1.4 / CU-3.2.4) + Top Distribuidores */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card
-          title="Cupos y recursos operativos registrados"
-          subtitle="El cupo de distribuidor y el cupo de bodega son dos niveles de registro"
+          title="Ranking geográfico y producto líder por zona (CU-3.1.4 / CU-3.2.4)"
+          subtitle="Consolidado por cantón dentro del territorio autorizado"
         >
-          <table className="w-full border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-[#DCE5F2] bg-[#EEF3FA] text-[#1E3264]">
-                <th className="p-2.5">Entidad / Recurso</th>
-                <th className="p-2.5 text-right">Registros</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ['Cupos de distribuidor', formatNumber(data.modelCounts.quota)],
-                ['Cupos de bodega y producto', formatNumber(data.modelCounts.warehouseQuota)],
-                ['Vehículos distintos', formatNumber(data.modelCounts.vehicle)],
-                ['Asignaciones distribuidor–vehículo', formatNumber(data.modelCounts.vehicleLink)],
-                ['Conductores distintos', formatNumber(data.modelCounts.driver)],
-                ['Asignaciones distribuidor–conductor', formatNumber(data.modelCounts.driverLink)],
-              ].map(([label, val]) => (
-                <tr key={label} className="border-b border-[#EDF2F7]">
-                  <th scope="row" className="p-2.5 font-semibold text-[#19263E]">
-                    {label}
-                  </th>
-                  <td className="p-2.5 text-right font-bold text-[#1E3264] tabular-nums">{val}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {data.cantonRanking.length === 0 ? (
+            <EmptyState
+              title="Sin datos cantonales"
+              description="Ajusta los filtros para consultar el ranking geográfico."
+            />
+          ) : (
+            <div className="max-h-[290px] overflow-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#DCE5F2] bg-[#EEF3FA] text-[#1E3264]">
+                    <th className="p-2.5">Cantón / Zona</th>
+                    <th className="p-2.5 text-right">Bod.</th>
+                    <th className="p-2.5 text-right">Consumido</th>
+                    <th className="p-2.5 text-right">% Uso</th>
+                    <th className="p-2.5">Producto líder</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.cantonRanking.map((row) => (
+                    <tr key={`${row.province}-${row.canton}`} className="border-b border-[#EDF2F7]">
+                      <td className="p-2.5 font-bold text-[#1E3264]">
+                        {row.canton}
+                        <span className="block font-normal text-[#53647A]">{row.province}</span>
+                      </td>
+                      <td className="p-2.5 text-right tabular-nums">{row.warehouses}</td>
+                      <td className="p-2.5 text-right font-bold tabular-nums">
+                        {formatNumber(row.consumido)}
+                      </td>
+                      <td className="p-2.5 text-right tabular-nums">{row.pctConsumo} %</td>
+                      <td className="p-2.5">
+                        <Badge variant="info">{row.topProduct}</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </Card>
 
         <Card
           title="Top 10 distribuidores por cupo asignado"
-          subtitle="Controlado por política RBAC/LOPDP según perfil activo"
+          subtitle={
+            capabilities.canViewFinancials
+              ? 'Incluye estado de cartera autorizado para tu perfil'
+              : 'Estado financiero reservado por política LOPDP para perfiles operativos'
+          }
         >
           {data.topDistributors.length === 0 ? (
             <EmptyState
               title="Detalle individual reservado"
-              description="Cambia a un perfil comercial, analista o gerencia para visualizar el ranking individual de distribuidores."
+              description="No hay distribuidores disponibles para el ámbito o perfil actual."
             />
           ) : (
             <div className="h-[270px] w-full">

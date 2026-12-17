@@ -8,8 +8,10 @@ import type {
   GeoFeatureCollection,
   GisWarehousesResponse,
   IntegrationStatusResponse,
+  ModuleId,
   OdooSnapshot,
   OverviewResponse,
+  ProvinceFilter,
   RoleId,
   TerritorialCoverageResponse,
   UserSession,
@@ -19,6 +21,7 @@ import type {
 import { ROLES } from '@/shared/rbac/roles';
 import { canViewFinancials, canViewOperationalDetail, maskCedula, maskRuc } from '@/shared/lopdp/privacy';
 import { createSimulatedJwt } from '@/shared/rbac/jwt';
+import { useRbacPolicyStore } from '@/stores/useRbacPolicyStore';
 
 const snapshot = rawSnapshot as unknown as OdooSnapshot;
 const geography = rawGeography as unknown as GeoFeatureCollection;
@@ -83,6 +86,7 @@ function extractFilters(params: Record<string, string>): FilterState {
     canton: params.canton || 'all',
     tipoDistribuidor: (params.tipoDistribuidor as FilterState['tipoDistribuidor']) || 'all',
     productCode: params.productCode || 'all',
+    distributorRuc: params.distributorRuc || 'all',
     status: (params.status as FilterState['status']) || 'all',
     period: params.period || '2026-12',
     search: (params.search || '').trim().toLowerCase(),
@@ -94,6 +98,7 @@ function filterWarehouses(warehouses: Warehouse[], filters: FilterState): Wareho
     if (filters.province !== 'all' && w.province !== filters.province) return false;
     if (filters.canton !== 'all' && w.cantonHint !== filters.canton) return false;
     if (filters.tipoDistribuidor !== 'all' && w.tipoDistribuidor !== filters.tipoDistribuidor) return false;
+    if (filters.distributorRuc !== 'all' && w.ruc !== filters.distributorRuc) return false;
     if (filters.productCode !== 'all') {
       const hasProduct = w.cupos.some((c) => c.codigo === filters.productCode);
       if (!hasProduct) return false;
@@ -133,12 +138,91 @@ function getRoleFromHeaders(config: InternalAxiosRequestConfig): RoleId {
   return ROLES[raw] ? raw : 'invitado';
 }
 
+function assertModuleAccess(
+  config: InternalAxiosRequestConfig,
+  effectiveViews: ModuleId[],
+  requiredModule: ModuleId,
+  role: RoleId
+) {
+  if (!effectiveViews.includes(requiredModule)) {
+    throw {
+      response: buildResponse(
+        config,
+        {
+          message: `Acceso denegado (403): el perfil ${ROLES[role].name} no tiene habilitado el módulo ${requiredModule}.`,
+        },
+        403,
+        'Forbidden'
+      ),
+      isAxiosError: true,
+    };
+  }
+}
+
+function buildAvailableDistributors(warehouses: Warehouse[], role: RoleId) {
+  if (!canViewOperationalDetail(role)) return [];
+  const map = new Map<string, { ruc: string; maskedRuc: string; razonSocial: string }>();
+  for (const w of warehouses) {
+    if (!map.has(w.ruc)) {
+      map.set(w.ruc, {
+        ruc: w.ruc,
+        maskedRuc: maskRuc(w.ruc, role),
+        razonSocial: w.razonSocial,
+      });
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => a.razonSocial.localeCompare(b.razonSocial, 'es'));
+}
+
+const CANTON_CATALOG: Array<{ province: 'Loja' | 'Zamora Chinchipe'; canton: string; aliases: string[] }> = [
+  { province: 'Loja', canton: 'Loja', aliases: ['Loja'] },
+  { province: 'Loja', canton: 'Catamayo', aliases: ['Catamayo'] },
+  { province: 'Loja', canton: 'Saraguro', aliases: ['Saraguro'] },
+  { province: 'Loja', canton: 'Macará', aliases: ['Macará'] },
+  { province: 'Loja', canton: 'Calvas (Cariamanga)', aliases: ['Calvas (Cariamanga)', 'Calvas'] },
+  { province: 'Loja', canton: 'Paltas (Catacocha)', aliases: ['Paltas (Catacocha)', 'Paltas'] },
+  { province: 'Loja', canton: 'Celica', aliases: ['Celica'] },
+  { province: 'Loja', canton: 'Zapotillo', aliases: ['Zapotillo'] },
+  { province: 'Loja', canton: 'Gonzanamá', aliases: ['Gonzanamá'] },
+  { province: 'Loja', canton: 'Puyango (Alamor)', aliases: ['Puyango', 'Puyango (Alamor)'] },
+  { province: 'Loja', canton: 'Espíndola', aliases: ['Espíndola'] },
+  { province: 'Loja', canton: 'Quilanga', aliases: ['Quilanga'] },
+  { province: 'Loja', canton: 'Sozoranga', aliases: ['Sozoranga'] },
+  { province: 'Loja', canton: 'Chaguarpamba', aliases: ['Chaguarpamba'] },
+  { province: 'Loja', canton: 'Olmedo', aliases: ['Olmedo'] },
+  { province: 'Zamora Chinchipe', canton: 'Zamora', aliases: ['Zamora'] },
+  { province: 'Zamora Chinchipe', canton: 'Yantzaza', aliases: ['Yantzaza'] },
+  { province: 'Zamora Chinchipe', canton: 'El Pangui', aliases: ['El Pangui'] },
+  {
+    province: 'Zamora Chinchipe',
+    canton: 'Centinela del Cóndor (Zumbi)',
+    aliases: ['Centinela del Cóndor (Zumbi)'],
+  },
+  { province: 'Zamora Chinchipe', canton: 'Chinchipe (Zumba)', aliases: ['Chinchipe (Zumba)', 'Chinchipe'] },
+  { province: 'Zamora Chinchipe', canton: 'Palanda', aliases: ['Palanda'] },
+  { province: 'Zamora Chinchipe', canton: 'Paquisha', aliases: ['Paquisha'] },
+  { province: 'Zamora Chinchipe', canton: 'Nangaritza', aliases: ['Nangaritza'] },
+  { province: 'Zamora Chinchipe', canton: 'Yacuambi', aliases: ['Yacuambi'] },
+];
+
 export const mockGatewayAdapter: AxiosAdapter = async (config) => {
   const url = (config.url || '').replace(/^\/+/, '');
   const method = (config.method || 'get').toLowerCase();
   const role = getRoleFromHeaders(config);
+  const policyState = useRbacPolicyStore.getState();
+  const effectiveViews = policyState.getEffectiveViews(role);
+  const effectiveTerritory: ProvinceFilter = policyState.getEffectiveTerritory(role);
   const params = parseQueryParams(config);
-  const filters = extractFilters(params);
+  const rawFilters = extractFilters(params);
+  const filters: FilterState = {
+    ...rawFilters,
+    province: effectiveTerritory !== 'all' ? effectiveTerritory : rawFilters.province,
+    distributorRuc: canViewOperationalDetail(role) ? rawFilters.distributorRuc : 'all',
+  };
+  const scopedWarehouses =
+    effectiveTerritory === 'all'
+      ? snapshot.warehouses
+      : snapshot.warehouses.filter((w) => w.province === effectiveTerritory);
 
   await sleepWithAbort(65, config.signal as AbortSignal | undefined);
 
@@ -203,37 +287,134 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
 
   // 2. Overview (commercial-info-service + spatial-analytics-gis-service)
   if (method === 'get' && url === 'commercial/overview') {
-    const { cutSummary, warehouses } = snapshot;
+    const { cutSummary } = snapshot;
+    const isGlobalScope = effectiveTerritory === 'all';
+    const warehouses = scopedWarehouses;
     const activeWarehouses = warehouses.filter((w) => w.activa && !w.bloqueada).length;
     const blockedWarehouses = warehouses.filter((w) => w.bloqueada).length;
     const archWarnings = warehouses.filter((w) => Boolean(w.documentacionARCH.advertencia)).length;
+    const geoValidCount = warehouses.filter((w) => w.geoStatus === 'assigned').length;
+    const geoAnomalyCount = warehouses.filter((w) => w.province === null && w.geoStatus !== 'missing').length;
+    const geoMissingCount = warehouses.filter((w) => w.geoStatus === 'missing').length;
 
-    const provinceBreakdown = (['Loja', 'Zamora Chinchipe'] as const).map((prov) => {
-      const list = warehouses.filter((w) => w.province === prov);
-      return {
-        province: prov,
-        warehouses: list.length,
-        active: list.filter((w) => w.activa && !w.bloqueada).length,
-        blocked: list.filter((w) => w.bloqueada).length,
-        cupo: list.filter((w) => w.tipoDistribuidor === 'cupo').length,
-        meta: list.filter((w) => w.tipoDistribuidor === 'meta').length,
-      };
-    });
+    const scopedRucs = new Set(warehouses.map((w) => w.ruc));
+    const scopedClients = isGlobalScope
+      ? cutSummary.clients
+      : new Set(warehouses.map((w) => w.idCliente)).size;
+    const totalAssignedRaw = warehouses.reduce(
+      (sum, w) => sum + w.cupos.reduce((s, c) => s + c.asignado, 0),
+      0
+    );
+    const totalConsumedRaw = warehouses.reduce(
+      (sum, w) => sum + w.cupos.reduce((s, c) => s + c.consumido, 0),
+      0
+    );
 
     const periodInfo = cutSummary.periods['2026-12'];
+    const scopedPct = isGlobalScope
+      ? periodInfo.exactPct
+      : totalAssignedRaw > 0
+      ? Number(((totalConsumedRaw / totalAssignedRaw) * 100).toFixed(2))
+      : 0;
+    const scopedBandStart = isGlobalScope ? periodInfo.bandStart : Math.floor(scopedPct / 10) * 10;
+
+    const opAllowed = canViewOperationalDetail(role);
+    const finAllowed = canViewFinancials(role);
+
+    const totalSaldoAdeudado = finAllowed
+      ? Number(
+          snapshot.accountStatuses
+            .filter((a) => isGlobalScope || scopedRucs.has(a.ruc))
+            .reduce((acc, a) => acc + a.saldoAdeudado, 0)
+            .toFixed(2)
+        )
+      : null;
+
+    const vehicleCount = isGlobalScope
+      ? cutSummary.modelCounts.vehicle
+      : snapshot.vehicles.filter((v) => scopedRucs.has(v.ruc)).length;
+    const driverCount = isGlobalScope
+      ? cutSummary.modelCounts.driver
+      : snapshot.drivers.filter((d) => scopedRucs.has(d.ruc)).length;
+
+    const q = cutSummary.quality;
+    const qualityIncidentCount =
+      q.duplicateListingRows +
+      q.detailErrors +
+      q.quotaMismatch +
+      q.warehouseQuotaMismatch +
+      q.accountWarehouseUnmatched +
+      cutSummary.territoryExceptions.unassigned +
+      cutSummary.territoryExceptions.missing;
+
+    const operationalAlerts = opAllowed
+      ? warehouses
+          .filter((w) => w.bloqueada || Boolean(w.documentacionARCH.advertencia))
+          .slice(0, 8)
+          .map((w) => ({
+            idBodega: w.idBodega,
+            bodega: w.bodega,
+            canton: w.cantonHint,
+            province: w.province,
+            reason: w.bloqueada
+              ? w.motivoBloqueo || 'Bodega bloqueada en Odoo'
+              : w.documentacionARCH.advertencia,
+            severity: (w.bloqueada ? 'danger' : 'warn') as 'danger' | 'warn',
+          }))
+      : [];
+
+    const provinceBreakdown = (['Loja', 'Zamora Chinchipe'] as const)
+      .filter((prov) => isGlobalScope || prov === effectiveTerritory)
+      .map((prov) => {
+        const list = warehouses.filter((w) => w.province === prov);
+        return {
+          province: prov,
+          warehouses: list.length,
+          active: list.filter((w) => w.activa && !w.bloqueada).length,
+          blocked: list.filter((w) => w.bloqueada).length,
+          cupo: list.filter((w) => w.tipoDistribuidor === 'cupo').length,
+          meta: list.filter((w) => w.tipoDistribuidor === 'meta').length,
+        };
+      });
+
     const payload: OverviewResponse = {
       cut: cutSummary.cut,
-      mode: canViewOperationalDetail(role) ? 'API Gateway simulado (datos Odoo)' : 'Corte agregado (Invitado)',
-      listedUnique: cutSummary.listedUnique,
-      listed: cutSummary.listed,
-      clients: cutSummary.clients,
-      warehouses: cutSummary.warehouses,
-      territory: cutSummary.territory,
-      quotaBandStart: periodInfo.bandStart,
-      quotaExactPct: canViewOperationalDetail(role) ? periodInfo.exactPct : null,
+      mode: opAllowed
+        ? isGlobalScope
+          ? 'API Gateway simulado (datos Odoo)'
+          : `Gateway filtrado · Zona ${effectiveTerritory}`
+        : 'Corte agregado (Invitado)',
+      appliedTerritory: effectiveTerritory,
+      roleView: ROLES[role].viewType,
+      listedUnique: isGlobalScope ? cutSummary.listedUnique : scopedRucs.size,
+      listed: isGlobalScope ? cutSummary.listed : scopedRucs.size,
+      clients: scopedClients,
+      warehouses: isGlobalScope ? cutSummary.warehouses : warehouses.length,
+      territory: {
+        Loja:
+          effectiveTerritory === 'Zamora Chinchipe'
+            ? 0
+            : warehouses.filter((w) => w.province === 'Loja').length,
+        'Zamora Chinchipe':
+          effectiveTerritory === 'Loja'
+            ? 0
+            : warehouses.filter((w) => w.province === 'Zamora Chinchipe').length,
+      },
+      quotaBandStart: scopedBandStart,
+      quotaExactPct: opAllowed ? scopedPct : null,
+      totalAssignedQuota: opAllowed ? totalAssignedRaw : null,
+      totalConsumedQuota: opAllowed ? totalConsumedRaw : null,
+      totalSaldoAdeudado,
       activeWarehouses,
       blockedWarehouses,
       archWarnings,
+      vehicleCount,
+      driverCount,
+      geoValidCount,
+      geoAnomalyCount,
+      geoMissingCount,
+      qualityIncidentCount,
+      operationalAlerts,
       provinceBreakdown,
     };
     return buildResponse(config, payload);
@@ -245,22 +426,22 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
   }
 
   if (method === 'get' && url === 'gis/warehouses') {
-    const filtered = filterWarehouses(snapshot.warehouses, filters);
-    const filteredForTerritory = filterWarehouses(snapshot.warehouses, {
+    const filtered = filterWarehouses(scopedWarehouses, filters);
+    const filteredForTerritory = filterWarehouses(scopedWarehouses, {
       ...filters,
-      province: 'all',
+      province: effectiveTerritory !== 'all' ? effectiveTerritory : 'all',
       canton: 'all',
     });
     const availableCantons = Array.from(
       new Set(
-        snapshot.warehouses
+        scopedWarehouses
           .filter((w) => filters.province === 'all' || w.province === filters.province)
           .map((w) => w.cantonHint)
       )
     ).sort((a, b) => a.localeCompare(b, 'es'));
 
     const productMap = new Map<string, string>();
-    for (const w of snapshot.warehouses) {
+    for (const w of scopedWarehouses) {
       for (const c of w.cupos) {
         productMap.set(c.codigo, c.producto);
       }
@@ -271,18 +452,32 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
     }));
 
     const payload: GisWarehousesResponse = {
+      appliedTerritory: effectiveTerritory,
       totalMatching: filtered.length,
       assignedCount: filtered.filter((w) => w.geoStatus === 'assigned').length,
-      unassignedCount: filtered.filter((w) => w.province === null && w.geoStatus !== 'missing').length,
-      missingCount: filtered.filter((w) => w.geoStatus === 'missing').length,
+      unassignedCount:
+        effectiveTerritory === 'all'
+          ? filtered.filter((w) => w.province === null && w.geoStatus !== 'missing').length
+          : 0,
+      missingCount:
+        effectiveTerritory === 'all'
+          ? filtered.filter((w) => w.geoStatus === 'missing').length
+          : 0,
       territoryCounts: {
-        Loja: filteredForTerritory.filter((w) => w.province === 'Loja').length,
-        'Zamora Chinchipe': filteredForTerritory.filter((w) => w.province === 'Zamora Chinchipe').length,
+        Loja:
+          effectiveTerritory === 'Zamora Chinchipe'
+            ? 0
+            : filteredForTerritory.filter((w) => w.province === 'Loja').length,
+        'Zamora Chinchipe':
+          effectiveTerritory === 'Loja'
+            ? 0
+            : filteredForTerritory.filter((w) => w.province === 'Zamora Chinchipe').length,
       },
       exceptions: snapshot.cutSummary.territoryExceptions,
       warehouses: filtered.map((w) => sanitizeWarehouseForRole(w, role)),
       availableCantons,
       availableProducts,
+      availableDistributors: buildAvailableDistributors(scopedWarehouses, role),
     };
     return buildResponse(config, payload);
   }
@@ -293,6 +488,19 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
     const found = snapshot.warehouses.find((w) => w.idBodega === idBodega);
     if (!found) {
       throw { response: buildResponse(config, { message: 'Bodega no encontrada' }, 404, 'Not Found') };
+    }
+    if (effectiveTerritory !== 'all' && found.province !== effectiveTerritory) {
+      throw {
+        response: buildResponse(
+          config,
+          {
+            message: `Acceso denegado (403): esta bodega está fuera de tu zona territorial asignada (${effectiveTerritory}).`,
+          },
+          403,
+          'Forbidden'
+        ),
+        isAxiosError: true,
+      };
     }
     const opAllowed = canViewOperationalDetail(role);
     const finAllowed = canViewFinancials(role);
@@ -319,8 +527,9 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
 
   // 5. Commercial Analytics (commercial-info-service)
   if (method === 'get' && url === 'commercial/analytics') {
+    assertModuleAccess(config, effectiveViews, 'm3', role);
     const periodInfo = snapshot.cutSummary.periods[filters.period] || snapshot.cutSummary.periods['2026-12'];
-    const filtered = filterWarehouses(snapshot.warehouses, filters);
+    const filtered = filterWarehouses(scopedWarehouses, filters);
     const opAllowed = canViewOperationalDetail(role);
     const finAllowed = canViewFinancials(role);
 
@@ -328,7 +537,31 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
       string,
       { codigo: string; producto: string; bodegas: number; asignado: number; consumido: number; disponible: number }
     >();
+    const cantonAgg = new Map<
+      string,
+      {
+        canton: string;
+        province: string;
+        warehouses: number;
+        asignado: number;
+        consumido: number;
+        byProduct: Record<string, number>;
+      }
+    >();
+
     for (const w of filtered) {
+      const provLabel = w.province || 'Sin provincia';
+      const cantonKey = `${w.cantonHint}::${provLabel}`;
+      const cEntry = cantonAgg.get(cantonKey) || {
+        canton: w.cantonHint,
+        province: provLabel,
+        warehouses: 0,
+        asignado: 0,
+        consumido: 0,
+        byProduct: {},
+      };
+      cEntry.warehouses += 1;
+
       for (const c of w.cupos) {
         if (filters.productCode !== 'all' && c.codigo !== filters.productCode) continue;
         const curr = productAgg.get(c.codigo) || {
@@ -344,8 +577,14 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
         curr.consumido += c.consumido;
         curr.disponible += c.disponible;
         productAgg.set(c.codigo, curr);
+
+        cEntry.asignado += c.asignado;
+        cEntry.consumido += c.consumido;
+        cEntry.byProduct[c.codigo] = (cEntry.byProduct[c.codigo] || 0) + c.consumido;
       }
+      cantonAgg.set(cantonKey, cEntry);
     }
+
     const productBreakdown = Array.from(productAgg.values())
       .map((p) => ({
         ...p,
@@ -353,19 +592,37 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
       }))
       .sort((a, b) => b.asignado - a.asignado);
 
+    const cantonRanking = Array.from(cantonAgg.values())
+      .map((c) => {
+        const topEntry = Object.entries(c.byProduct).sort((a, b) => b[1] - a[1])[0];
+        return {
+          canton: c.canton,
+          province: c.province,
+          warehouses: c.warehouses,
+          asignado: c.asignado,
+          consumido: c.consumido,
+          pctConsumo: c.asignado > 0 ? Number(((c.consumido / c.asignado) * 100).toFixed(1)) : 0,
+          topProduct: topEntry ? topEntry[0] : 'N/D',
+        };
+      })
+      .sort((a, b) => b.asignado - a.asignado)
+      .slice(0, 12);
+
     const modalitySplit = [
       { name: 'Meta', value: filtered.filter((w) => w.tipoDistribuidor === 'meta').length },
       { name: 'Cupo', value: filtered.filter((w) => w.tipoDistribuidor === 'cupo').length },
     ];
 
-    const okDistributors = snapshot.distributors.filter((d) => d.http === 200);
+    const matchedRucs = new Set(filtered.map((w) => w.ruc));
+    const scopedDistributors = snapshot.distributors.filter(
+      (d) => d.http === 200 && (effectiveTerritory === 'all' || matchedRucs.has(d.ruc))
+    );
     const carteraSplit = [
-      { name: 'Al Día', value: okDistributors.filter((d) => d.estadoCartera === 'Al Dia').length },
-      { name: 'Bloqueado', value: okDistributors.filter((d) => d.estadoCartera === 'Bloqueado').length },
+      { name: 'Al Día', value: scopedDistributors.filter((d) => d.estadoCartera === 'Al Dia').length },
+      { name: 'Bloqueado', value: scopedDistributors.filter((d) => d.estadoCartera === 'Bloqueado').length },
     ];
 
-    const matchedRucs = new Set(filtered.map((w) => w.ruc));
-    const carteraMap = new Map(okDistributors.map((d) => [d.ruc, d.estadoCartera]));
+    const carteraMap = new Map(scopedDistributors.map((d) => [d.ruc, d.estadoCartera]));
     const topDistributors = opAllowed
       ? snapshot.distributorQuotas
           .filter((q) => q.hasQuota && matchedRucs.has(q.ruc))
@@ -402,12 +659,20 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
         )
       : null;
 
+    const scopedExactPct =
+      effectiveTerritory === 'all' && filters.province === 'all' && filters.canton === 'all'
+        ? periodInfo.exactPct
+        : totalAssigned && totalConsumed !== null
+        ? Number(((totalConsumed / totalAssigned) * 100).toFixed(2))
+        : periodInfo.exactPct;
+
     const payload: CommercialAnalyticsResponse = {
       period: filters.period,
+      appliedTerritory: effectiveTerritory,
       accessLevel: ROLES[role].accessLevel,
-      contributors: periodInfo.contributors,
+      contributors: effectiveTerritory === 'all' ? periodInfo.contributors : matchedRucs.size,
       bandStart: periodInfo.bandStart,
-      exactPct: opAllowed ? periodInfo.exactPct : null,
+      exactPct: opAllowed ? scopedExactPct : null,
       totalAssigned,
       totalConsumed,
       totalAvailable,
@@ -416,6 +681,8 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
       modalitySplit,
       carteraSplit,
       topDistributors,
+      cantonRanking,
+      availableDistributors: buildAvailableDistributors(scopedWarehouses, role),
       warehouses: filtered.map((w) => sanitizeWarehouseForRole(w, role)),
       totalSaldoAdeudado,
     };
@@ -424,7 +691,8 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
 
   // 6. Territorial Coverage (territorial-intelligence-service)
   if (method === 'get' && url === 'territorial/coverage') {
-    const filtered = filterWarehouses(snapshot.warehouses, filters);
+    assertModuleAccess(config, effectiveViews, 'm1', role);
+    const filtered = filterWarehouses(scopedWarehouses, filters);
     const assigned = filtered.filter((w) => w.geoStatus === 'assigned' && w.province);
 
     const cantonMap = new Map<
@@ -454,6 +722,39 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
       .sort((a, b) => b.warehouses - a.warehouses || b.assignedQuota - a.assignedQuota)
       .slice(0, 14);
 
+    const lowCoverageZones = CANTON_CATALOG.filter(
+      (entry) => filters.province === 'all' || entry.province === filters.province
+    )
+      .map((entry) => {
+        const matched = assigned.filter(
+          (w) =>
+            w.province === entry.province &&
+            entry.aliases.some(
+              (alias) => w.cantonHint === alias || w.cantonHint.startsWith(`${alias} (`)
+            )
+        );
+        const count = matched.length;
+        const active = matched.filter((w) => w.activa && !w.bloqueada).length;
+        const blocked = matched.filter((w) => w.bloqueada).length;
+        const classification: TerritorialCoverageResponse['lowCoverageZones'][number]['classification'] =
+          count === 0
+            ? 'Sin atención'
+            : count <= 2
+            ? 'Baja cobertura'
+            : count < 10
+            ? 'Cobertura media'
+            : 'Alta concentración';
+        return {
+          canton: entry.canton,
+          province: entry.province,
+          warehouses: count,
+          active,
+          blocked,
+          classification,
+        };
+      })
+      .sort((a, b) => a.warehouses - b.warehouses || a.canton.localeCompare(b.canton, 'es'));
+
     const heatmapPoints = assigned.map((w) => {
       const totalQuota = w.cupos.reduce((s, c) => s + c.asignado, 0);
       return {
@@ -466,8 +767,14 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
     });
 
     const territoryCounts = {
-      Loja: snapshot.warehouses.filter((w) => w.province === 'Loja').length,
-      'Zamora Chinchipe': snapshot.warehouses.filter((w) => w.province === 'Zamora Chinchipe').length,
+      Loja:
+        effectiveTerritory === 'Zamora Chinchipe'
+          ? 0
+          : scopedWarehouses.filter((w) => w.province === 'Loja').length,
+      'Zamora Chinchipe':
+        effectiveTerritory === 'Loja'
+          ? 0
+          : scopedWarehouses.filter((w) => w.province === 'Zamora Chinchipe').length,
     };
     const selectedCount =
       filters.province === 'all'
@@ -476,9 +783,11 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
 
     const payload: TerritorialCoverageResponse = {
       province: filters.province,
+      appliedTerritory: effectiveTerritory,
       selectedCount,
       territoryCounts,
       cantonConcentration,
+      lowCoverageZones,
       heatmapPoints,
     };
     return buildResponse(config, payload);
@@ -486,6 +795,7 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
 
   // 7. Data Integration & Quality (loja-gas-api-consumer-service)
   if (method === 'get' && url === 'integration/status') {
+    assertModuleAccess(config, effectiveViews, 'm4', role);
     const geoAnomalies = snapshot.warehouses.filter(
       (w) => w.province === null && w.geoStatus !== 'missing'
     );
@@ -518,7 +828,10 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
       accountWarehouseCount: snapshot.cutSummary.modelCounts.accountWarehouse,
       environments: snapshot.environments,
       quality: snapshot.cutSummary.quality,
-      errors: snapshot.errors,
+      errors: snapshot.errors.map((err) => ({
+        ...err,
+        ruc: maskRuc(err.ruc, role),
+      })),
       geoAnomalies: geoAnomalies.map((w) => sanitizeWarehouseForRole(w, role)),
       missingLocationWarehouses: missingLocationWarehouses.map((w) => sanitizeWarehouseForRole(w, role)),
       quotaMismatches: {
@@ -533,7 +846,8 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
 
   // 8. Decision Support (decision-support-service + ai-recommendation-engine)
   if (method === 'get' && url === 'decisions/analysis') {
-    const filtered = filterWarehouses(snapshot.warehouses, filters);
+    assertModuleAccess(config, effectiveViews, 'm5', role);
+    const filtered = filterWarehouses(scopedWarehouses, filters);
     const fleetByRuc = new Map<string, number>();
     for (const v of snapshot.vehicles) {
       fleetByRuc.set(v.ruc, (fleetByRuc.get(v.ruc) || 0) + v.capacidadAprobada);
@@ -597,9 +911,44 @@ export const mockGatewayAdapter: AxiosAdapter = async (config) => {
       })
       .sort((a, b) => b.assignedQuota - a.assignedQuota);
 
+    const coverageGaps = cantonMetrics
+      .filter((m) => m.warehouses <= 2 || m.utilizationPct >= 60 || m.healthyRatioPct < 80)
+      .map((m) => {
+        const gapLevel: 'Alta' | 'Media' | 'Baja' =
+          m.warehouses <= 1 && m.utilizationPct >= 50
+            ? 'Alta'
+            : m.healthyRatioPct < 75 || m.warehouses <= 2
+            ? 'Media'
+            : 'Baja';
+        const reasons: string[] = [];
+        if (m.warehouses <= 2) reasons.push(`Solo ${m.warehouses} bodega(s)`);
+        if (m.utilizationPct >= 60) reasons.push(`alta presión de cupo (${m.utilizationPct}%)`);
+        if (m.healthyRatioPct < 80) reasons.push(`salud operativa ${m.healthyRatioPct}%`);
+        return {
+          canton: m.canton,
+          province: m.province,
+          warehouses: m.warehouses,
+          utilizationPct: m.utilizationPct,
+          gapLevel,
+          summary: reasons.join(' · ') || 'Seguimiento territorial recomendado',
+        };
+      })
+      .slice(0, 8);
+
     const payload: DecisionAnalysisResponse = {
-      territoryCounts: snapshot.cutSummary.territory,
+      appliedTerritory: effectiveTerritory,
+      territoryCounts: {
+        Loja:
+          effectiveTerritory === 'Zamora Chinchipe'
+            ? 0
+            : scopedWarehouses.filter((w) => w.province === 'Loja').length,
+        'Zamora Chinchipe':
+          effectiveTerritory === 'Loja'
+            ? 0
+            : scopedWarehouses.filter((w) => w.province === 'Zamora Chinchipe').length,
+      },
       cantonMetrics,
+      coverageGaps,
       recommendations: [
         {
           id: 'rec-geo-1',

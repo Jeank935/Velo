@@ -5,24 +5,50 @@ import { GeoJsonLayer, ScatterplotLayer } from '@deck.gl/layers';
 import { HeatmapLayer } from '@deck.gl/aggregation-layers';
 import { Compass, Minus, Plus, RotateCcw } from 'lucide-react';
 import { RegionalSvgMap } from '@/components/map/RegionalSvgMap';
-import type { GeoFeatureCollection, ProvinceFilter, Warehouse } from '@/shared/contracts';
+import type {
+  CompetitorPoint,
+  GeoFeatureCollection,
+  ProvinceFilter,
+  Warehouse,
+} from '@/shared/contracts';
+
+export type MapColorBy = 'modality' | 'utilization' | 'status';
 
 interface GeoMapViewerProps {
   geography: GeoFeatureCollection;
   warehouses: Warehouse[];
   selectedProvince: ProvinceFilter;
+  lockedProvince?: ProvinceFilter;
   territoryCounts: { Loja: number; 'Zamora Chinchipe': number };
   mode?: 'points' | 'heatmap';
   showPolygons?: boolean;
   showPoints?: boolean;
   showBuffers?: boolean;
+  showHeatmap?: boolean;
+  showClusters?: boolean;
+  colorBy?: MapColorBy;
+  competitors?: CompetitorPoint[];
   onSelectProvince: (province: ProvinceFilter) => void;
   onSelectWarehouse?: (idBodega: string) => void;
   heightClass?: string;
 }
 
+interface CantonCluster {
+  canton: string;
+  province: string;
+  coordinates: [number, number];
+  count: number;
+  totalQuota: number;
+}
+
 const DEFAULT_CENTER: [number, number] = [-79.22, -4.15];
 const DEFAULT_ZOOM = 7.7;
+
+function getInitialViewport(lockedProvince: ProvinceFilter): { center: [number, number]; zoom: number } {
+  if (lockedProvince === 'Loja') return { center: [-79.45, -4.05], zoom: 8.2 };
+  if (lockedProvince === 'Zamora Chinchipe') return { center: [-78.85, -4.08], zoom: 8.2 };
+  return { center: DEFAULT_CENTER, zoom: DEFAULT_ZOOM };
+}
 
 function checkWebGLAvailable(): boolean {
   try {
@@ -112,15 +138,27 @@ function getBaseMapStyle(): maplibregl.StyleSpecification {
   };
 }
 
+function getUtilizationPct(w: Warehouse): number | null {
+  const assigned = w.cupos.reduce((s, c) => s + c.asignado, 0);
+  if (assigned <= 0) return null;
+  const consumed = w.cupos.reduce((s, c) => s + c.consumido, 0);
+  return (consumed / assigned) * 100;
+}
+
 function DeckMapCanvas({
   geography,
   warehouses,
   selectedProvince,
+  lockedProvince = 'all',
   territoryCounts,
   mode = 'points',
   showPolygons = true,
   showPoints = true,
   showBuffers = false,
+  showHeatmap = false,
+  showClusters = false,
+  colorBy = 'modality',
+  competitors = [],
   onSelectProvince,
   onSelectWarehouse,
   heightClass = 'h-[480px]',
@@ -136,7 +174,6 @@ function DeckMapCanvas({
     subtitle: string;
   } | null>(null);
 
-  // Filtrar estrictamente bodegas válidas georreferenciadas (nunca coordenadas corruptas en WebGL)
   const validWarehouses = useMemo(
     () =>
       warehouses.filter(
@@ -150,25 +187,57 @@ function DeckMapCanvas({
     [warehouses]
   );
 
-  // Inicializar MapLibre + Deck.gl MapboxOverlay
+  const clusters = useMemo<CantonCluster[]>(() => {
+    if (!showClusters) return [];
+    const grouped = new Map<
+      string,
+      { canton: string; province: string; sumLon: number; sumLat: number; count: number; totalQuota: number }
+    >();
+    for (const w of validWarehouses) {
+      const prov = w.province || 'Regional';
+      const key = `${w.cantonHint}::${prov}`;
+      const curr = grouped.get(key) || {
+        canton: w.cantonHint,
+        province: prov,
+        sumLon: 0,
+        sumLat: 0,
+        count: 0,
+        totalQuota: 0,
+      };
+      curr.sumLon += w.longitud!;
+      curr.sumLat += w.latitud!;
+      curr.count += 1;
+      curr.totalQuota += w.cupos.reduce((s, c) => s + c.asignado, 0);
+      grouped.set(key, curr);
+    }
+    return Array.from(grouped.values()).map((g) => ({
+      canton: g.canton,
+      province: g.province,
+      coordinates: [g.sumLon / g.count, g.sumLat / g.count],
+      count: g.count,
+      totalQuota: g.totalQuota,
+    }));
+  }, [validWarehouses, showClusters]);
+
   useEffect(() => {
     if (webglFailed || !containerRef.current) return;
 
     let disposed = false;
     let map: maplibregl.Map | null = null;
     let overlay: MapboxOverlay | null = null;
+    const viewport = getInitialViewport(lockedProvince);
 
     try {
       map = new maplibregl.Map({
         container: containerRef.current,
         style: getBaseMapStyle(),
-        center: DEFAULT_CENTER,
-        zoom: DEFAULT_ZOOM,
+        center: viewport.center,
+        zoom: viewport.zoom,
         attributionControl: false,
       });
 
       map.on('error', () => {
-        // Ignorar errores de red de teselas en modo offline: las capas Deck.gl siguen visibles sobre #EFF4F9
+        // Ignorar errores de red de teselas en modo offline
       });
 
       overlay = new MapboxOverlay({
@@ -202,7 +271,13 @@ function DeckMapCanvas({
     };
   }, [webglFailed]);
 
-  // Actualizar capas Deck.gl cuando cambian datos o filtros
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || webglFailed) return;
+    const viewport = getInitialViewport(lockedProvince);
+    map.easeTo({ center: viewport.center, zoom: viewport.zoom, duration: 350 });
+  }, [lockedProvince, webglFailed]);
+
   useEffect(() => {
     const overlay = overlayRef.current;
     if (!overlay || webglFailed) return;
@@ -218,26 +293,46 @@ function DeckMapCanvas({
           stroked: true,
           filled: true,
           lineWidthMinPixels: 2,
-          getLineColor: [30, 50, 100, 220],
+          getLineColor: (f: unknown) => {
+            const name = (f as { properties?: { shapeName?: string } })?.properties?.shapeName;
+            if (lockedProvince !== 'all' && name !== lockedProvince) {
+              return [148, 163, 184, 120];
+            }
+            return [30, 50, 100, 220];
+          },
           getFillColor: (f: unknown) => {
             const name = (f as { properties?: { shapeName?: string } })?.properties?.shapeName;
+            if (lockedProvince !== 'all' && name !== lockedProvince) {
+              return [203, 213, 225, 45];
+            }
             if (selectedProvince !== 'all' && name === selectedProvince) {
               return [244, 198, 101, 135];
             }
             return [165, 214, 226, 95];
           },
           updateTriggers: {
-            getFillColor: [selectedProvince],
+            getFillColor: [selectedProvince, lockedProvince],
+            getLineColor: [lockedProvince],
           },
           onClick: (info) => {
+            if (lockedProvince !== 'all') return;
             const name = info.object?.properties?.shapeName as ProvinceFilter | undefined;
             if (name) {
               onSelectProvince(selectedProvince === name ? 'all' : name);
             }
           },
           onHover: (info) => {
-            if (info.object && !showPoints) {
+            if (info.object && !showPoints && !showClusters) {
               const name = info.object.properties?.shapeName as 'Loja' | 'Zamora Chinchipe';
+              if (lockedProvince !== 'all' && name !== lockedProvince) {
+                setHoverInfo({
+                  x: info.x,
+                  y: info.y,
+                  title: name,
+                  subtitle: 'Fuera de tu alcance territorial RBAC',
+                });
+                return;
+              }
               setHoverInfo({
                 x: info.x,
                 y: info.y,
@@ -252,7 +347,7 @@ function DeckMapCanvas({
       );
     }
 
-    if (mode === 'heatmap' && validWarehouses.length > 0) {
+    if ((mode === 'heatmap' || showHeatmap) && validWarehouses.length > 0) {
       layers.push(
         new HeatmapLayer<Warehouse>({
           id: 'lojagas-heatmap',
@@ -287,7 +382,40 @@ function DeckMapCanvas({
       );
     }
 
-    if (showPoints && validWarehouses.length > 0) {
+    if (showClusters && clusters.length > 0) {
+      layers.push(
+        new ScatterplotLayer<CantonCluster>({
+          id: 'lojagas-clusters',
+          data: clusters,
+          pickable: true,
+          stroked: true,
+          filled: true,
+          radiusUnits: 'pixels',
+          radiusMinPixels: 10,
+          radiusMaxPixels: 28,
+          getPosition: (d) => d.coordinates,
+          getRadius: (d) => 9 + Math.min(18, d.count * 1.4),
+          getFillColor: [30, 50, 100, 185],
+          getLineColor: [117, 230, 239, 240],
+          lineWidthMinPixels: 2,
+          onHover: (info) => {
+            if (info.object) {
+              const c = info.object as CantonCluster;
+              setHoverInfo({
+                x: info.x,
+                y: info.y,
+                title: `Cluster: ${c.canton} (${c.count} bod.)`,
+                subtitle: `${c.province} · Cupo acumulado: ${c.totalQuota.toLocaleString('es-EC')} cil.`,
+              });
+            } else {
+              setHoverInfo(null);
+            }
+          },
+        })
+      );
+    }
+
+    if (showPoints && validWarehouses.length > 0 && !showClusters) {
       layers.push(
         new ScatterplotLayer<Warehouse>({
           id: 'lojagas-warehouses',
@@ -301,9 +429,25 @@ function DeckMapCanvas({
           getPosition: (d) => [d.longitud!, d.latitud!],
           getRadius: (d) => (d.tipoDistribuidor === 'cupo' ? 8 : 6.5),
           getFillColor: (d) => {
+            if (colorBy === 'utilization') {
+              const pct = getUtilizationPct(d);
+              if (pct === null) return [148, 163, 184, 225];
+              if (pct >= 75) return [22, 131, 93, 235];
+              if (pct >= 40) return [244, 167, 19, 235];
+              return [0, 157, 192, 235];
+            }
+            if (colorBy === 'status') {
+              if (d.bloqueada) return [200, 63, 73, 235];
+              if (d.documentacionARCH.advertencia) return [244, 167, 19, 235];
+              if (!d.activa) return [148, 163, 184, 225];
+              return [22, 131, 93, 235];
+            }
             if (d.bloqueada) return [200, 63, 73, 235];
             if (d.tipoDistribuidor === 'cupo') return [244, 167, 19, 235];
             return [0, 157, 192, 235];
+          },
+          updateTriggers: {
+            getFillColor: [colorBy],
           },
           getLineColor: [255, 255, 255, 245],
           lineWidthMinPixels: 2,
@@ -315,11 +459,48 @@ function DeckMapCanvas({
           onHover: (info) => {
             if (info.object) {
               const w = info.object as Warehouse;
+              const pct = getUtilizationPct(w);
+              const pctTxt = pct !== null ? ` · Uso ${pct.toFixed(1)}%` : '';
               setHoverInfo({
                 x: info.x,
                 y: info.y,
                 title: w.bodega,
-                subtitle: `${w.cantonHint} · ${w.tipoDistribuidor.toUpperCase()}${w.bloqueada ? ' · BLOQUEADA' : ''}`,
+                subtitle: `${w.cantonHint} · ${w.tipoDistribuidor.toUpperCase()}${pctTxt}${
+                  w.bloqueada ? ' · BLOQUEADA' : ''
+                }`,
+              });
+            } else {
+              setHoverInfo(null);
+            }
+          },
+        })
+      );
+    }
+
+    if (competitors.length > 0) {
+      layers.push(
+        new ScatterplotLayer<CompetitorPoint>({
+          id: 'lojagas-competitors',
+          data: competitors,
+          pickable: true,
+          stroked: true,
+          filled: true,
+          radiusUnits: 'pixels',
+          radiusMinPixels: 7,
+          radiusMaxPixels: 12,
+          getPosition: (d) => [d.longitud, d.latitud],
+          getRadius: 8,
+          getFillColor: [131, 89, 193, 235],
+          getLineColor: [255, 255, 255, 245],
+          lineWidthMinPixels: 2,
+          onHover: (info) => {
+            if (info.object) {
+              const c = info.object as CompetitorPoint;
+              setHoverInfo({
+                x: info.x,
+                y: info.y,
+                title: c.nombre,
+                subtitle: `Competidor (${c.tipo}) · ${c.canton} · ${c.fuente}`,
               });
             } else {
               setHoverInfo(null);
@@ -333,12 +514,18 @@ function DeckMapCanvas({
   }, [
     geography,
     validWarehouses,
+    clusters,
     selectedProvince,
+    lockedProvince,
     territoryCounts,
     mode,
     showPolygons,
     showPoints,
     showBuffers,
+    showHeatmap,
+    showClusters,
+    colorBy,
+    competitors,
     webglFailed,
     onSelectProvince,
     onSelectWarehouse,
@@ -353,8 +540,10 @@ function DeckMapCanvas({
         <RegionalSvgMap
           geography={geography}
           selectedProvince={selectedProvince}
+          lockedProvince={lockedProvince}
           territoryCounts={territoryCounts}
           warehouses={validWarehouses}
+          competitors={competitors}
           showPoints={showPoints}
           onSelectProvince={onSelectProvince}
           onSelectWarehouse={onSelectWarehouse}
@@ -372,20 +561,19 @@ function DeckMapCanvas({
   const handleResetView = () => {
     const map = mapRef.current;
     if (!map) return;
-    map.easeTo({ center: DEFAULT_CENTER, zoom: DEFAULT_ZOOM, duration: 350 });
+    const viewport = getInitialViewport(lockedProvince);
+    map.easeTo({ center: viewport.center, zoom: viewport.zoom, duration: 350 });
   };
 
   return (
     <div className="relative overflow-hidden rounded-[14px] border border-[#DCE5F2] bg-[#EFF4F9]">
       <div ref={containerRef} className={`w-full ${heightClass}`} aria-label="Mapa interactivo WebGL" />
 
-      {/* Norte */}
       <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-extrabold tracking-widest text-[#1E3264] shadow-sm">
         <Compass className="h-3.5 w-3.5 text-[#006C82]" aria-hidden="true" />
         <span>N</span>
       </div>
 
-      {/* Controles de zoom */}
       <div className="absolute right-3 top-3 grid gap-1.5">
         <button
           type="button"
@@ -406,7 +594,7 @@ function DeckMapCanvas({
         <button
           type="button"
           onClick={handleResetView}
-          aria-label="Restablecer encuadre Loja y Zamora"
+          aria-label="Restablecer encuadre territorial"
           title="Restablecer encuadre"
           className="grid h-10 w-10 place-items-center rounded-[10px] border border-[#DCE5F2] bg-white/95 text-[#1E3264] shadow-sm hover:bg-[#E8F7FB]"
         >
@@ -414,10 +602,9 @@ function DeckMapCanvas({
         </button>
       </div>
 
-      {/* Tooltip flotante */}
       {hoverInfo && (
         <div
-          className="pointer-events-none absolute z-10 max-w-[240px] rounded-[10px] bg-[#10264E] px-3 py-2 text-xs text-white shadow-xl"
+          className="pointer-events-none absolute z-10 max-w-[260px] rounded-[10px] bg-[#10264E] px-3 py-2 text-xs text-white shadow-xl"
           style={{
             left: Math.min(hoverInfo.x + 14, 340),
             top: Math.max(hoverInfo.y - 12, 12),
@@ -428,21 +615,65 @@ function DeckMapCanvas({
         </div>
       )}
 
-      {/* Leyenda */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE5F2] bg-white px-4 py-2.5 text-xs text-[#53647A]">
         <div className="flex flex-wrap items-center gap-4">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#009DC0]" aria-hidden="true" />
-            <span>Meta ({validWarehouses.filter((w) => w.tipoDistribuidor === 'meta' && !w.bloqueada).length})</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rotate-45 rounded-[2px] bg-[#F4A713]" aria-hidden="true" />
-            <span>Cupo ({validWarehouses.filter((w) => w.tipoDistribuidor === 'cupo' && !w.bloqueada).length})</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[#C83F49]" aria-hidden="true" />
-            <span>Bloqueada ({validWarehouses.filter((w) => w.bloqueada).length})</span>
-          </span>
+          {showClusters ? (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-3 w-3 rounded-full bg-[#1E3264] ring-2 ring-[#75E6EF]" aria-hidden="true" />
+              <span>Clusters cantonales ({clusters.length})</span>
+            </span>
+          ) : colorBy === 'utilization' ? (
+            <>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#16835D]" aria-hidden="true" />
+                <span>Uso ≥ 75 %</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#F4A713]" aria-hidden="true" />
+                <span>Uso 40–74 %</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#009DC0]" aria-hidden="true" />
+                <span>Uso &lt; 40 %</span>
+              </span>
+            </>
+          ) : colorBy === 'status' ? (
+            <>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#16835D]" aria-hidden="true" />
+                <span>Activa</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#F4A713]" aria-hidden="true" />
+                <span>Alerta ARCH</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#C83F49]" aria-hidden="true" />
+                <span>Bloqueada</span>
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#009DC0]" aria-hidden="true" />
+                <span>Meta ({validWarehouses.filter((w) => w.tipoDistribuidor === 'meta' && !w.bloqueada).length})</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2.5 w-2.5 rotate-45 rounded-[2px] bg-[#F4A713]" aria-hidden="true" />
+                <span>Cupo ({validWarehouses.filter((w) => w.tipoDistribuidor === 'cupo' && !w.bloqueada).length})</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[#C83F49]" aria-hidden="true" />
+                <span>Bloqueada ({validWarehouses.filter((w) => w.bloqueada).length})</span>
+              </span>
+            </>
+          )}
+          {competitors.length > 0 && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[#8359C1]" aria-hidden="true" />
+              <span>Competencia ref. ({competitors.length})</span>
+            </span>
+          )}
         </div>
         <span>Deck.gl WebGL + GeoJSON ADM1 · {validWarehouses.length} puntos válidos</span>
       </div>
@@ -457,8 +688,10 @@ export function GeoMapViewer(props: GeoMapViewerProps) {
         <RegionalSvgMap
           geography={props.geography}
           selectedProvince={props.selectedProvince}
+          lockedProvince={props.lockedProvince}
           territoryCounts={props.territoryCounts}
           warehouses={props.warehouses}
+          competitors={props.competitors}
           showPoints={props.showPoints}
           onSelectProvince={props.onSelectProvince}
           onSelectWarehouse={props.onSelectWarehouse}

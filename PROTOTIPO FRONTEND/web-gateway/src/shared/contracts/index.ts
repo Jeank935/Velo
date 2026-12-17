@@ -4,6 +4,44 @@ export type ModuleId = 'home' | 'm1' | 'm2' | 'm3' | 'm4' | 'm5' | 'm6';
 
 export type DataAccessLevel = 'agregado' | 'operativo' | 'financiero';
 
+export type PermissionLevel = 'lectura' | 'edición' | 'administración';
+
+export type RoleViewType =
+  | 'invitado'
+  | 'gerencia'
+  | 'jefatura'
+  | 'analista'
+  | 'operaciones'
+  | 'administracion';
+
+export interface RoleCapabilities {
+  canExportCsv: boolean;
+  canRunSpatialAnalysis: boolean;
+  canManageCompetitors: boolean;
+  canValidateLocations: boolean;
+  canConfigureSync: boolean;
+  canManageExpansionPlan: boolean;
+  canManageRoles: boolean;
+  canViewFleetDetail: boolean;
+  canViewFinancials: boolean;
+}
+
+export type LocationValidationStatus = 'pendiente' | 'validada' | 'rechazada';
+
+export type ExpansionDecisionStatus = 'En evaluación' | 'Priorizada' | 'Aprobada';
+
+export interface CompetitorPoint {
+  id: string;
+  nombre: string;
+  tipo: string;
+  province: 'Loja' | 'Zamora Chinchipe';
+  canton: string;
+  latitud: number;
+  longitud: number;
+  fechaRegistro: string;
+  fuente: string;
+}
+
 export interface ModuleDefinition {
   id: ModuleId;
   path: string;
@@ -22,6 +60,12 @@ export interface RoleDefinition {
   name: string;
   shortLabel: string;
   accessLevel: DataAccessLevel;
+  permissionLevel: PermissionLevel;
+  viewType: RoleViewType;
+  defaultTerritory: ProvinceFilter;
+  capabilities: RoleCapabilities;
+  accentColor: string;
+  badgeLabel: string;
   description: string;
   views: ModuleId[];
   demoEmail: string;
@@ -270,6 +314,7 @@ export interface FilterState {
   canton: string;
   tipoDistribuidor: TipoDistribuidorFilter;
   productCode: string;
+  distributorRuc: string;
   status: WarehouseStatusFilter;
   period: string;
   search: string;
@@ -290,6 +335,8 @@ export interface UserSession {
 export interface OverviewResponse {
   cut: string;
   mode: string;
+  appliedTerritory: ProvinceFilter;
+  roleView: RoleViewType;
   listedUnique: number;
   listed: number;
   clients: number;
@@ -297,9 +344,26 @@ export interface OverviewResponse {
   territory: CutSummary['territory'];
   quotaBandStart: number;
   quotaExactPct: number | null;
+  totalAssignedQuota: number | null;
+  totalConsumedQuota: number | null;
+  totalSaldoAdeudado: number | null;
   activeWarehouses: number;
   blockedWarehouses: number;
   archWarnings: number;
+  vehicleCount: number;
+  driverCount: number;
+  geoValidCount: number;
+  geoAnomalyCount: number;
+  geoMissingCount: number;
+  qualityIncidentCount: number;
+  operationalAlerts: Array<{
+    idBodega: string;
+    bodega: string;
+    canton: string;
+    province: string | null;
+    reason: string;
+    severity: 'danger' | 'warn';
+  }>;
   provinceBreakdown: Array<{
     province: string;
     warehouses: number;
@@ -311,6 +375,7 @@ export interface OverviewResponse {
 }
 
 export interface GisWarehousesResponse {
+  appliedTerritory: ProvinceFilter;
   totalMatching: number;
   assignedCount: number;
   unassignedCount: number;
@@ -326,10 +391,12 @@ export interface GisWarehousesResponse {
   warehouses: Warehouse[];
   availableCantons: string[];
   availableProducts: Array<{ codigo: string; producto: string }>;
+  availableDistributors: Array<{ ruc: string; maskedRuc: string; razonSocial: string }>;
 }
 
 export interface CommercialAnalyticsResponse {
   period: string;
+  appliedTerritory: ProvinceFilter;
   accessLevel: DataAccessLevel;
   contributors: number;
   bandStart: number;
@@ -358,12 +425,23 @@ export interface CommercialAnalyticsResponse {
     pctConsumo: number;
     estadoCartera: string;
   }>;
+  cantonRanking: Array<{
+    canton: string;
+    province: string;
+    warehouses: number;
+    asignado: number;
+    consumido: number;
+    pctConsumo: number;
+    topProduct: string;
+  }>;
+  availableDistributors: Array<{ ruc: string; maskedRuc: string; razonSocial: string }>;
   warehouses: Warehouse[];
   totalSaldoAdeudado: number | null;
 }
 
 export interface TerritorialCoverageResponse {
   province: ProvinceFilter;
+  appliedTerritory: ProvinceFilter;
   selectedCount: number | null;
   territoryCounts: CutSummary['territory'];
   cantonConcentration: Array<{
@@ -373,6 +451,14 @@ export interface TerritorialCoverageResponse {
     active: number;
     blocked: number;
     assignedQuota: number;
+  }>;
+  lowCoverageZones: Array<{
+    canton: string;
+    province: 'Loja' | 'Zamora Chinchipe';
+    warehouses: number;
+    active: number;
+    blocked: number;
+    classification: 'Sin atención' | 'Baja cobertura' | 'Cobertura media' | 'Alta concentración';
   }>;
   heatmapPoints: Array<{
     idBodega: string;
@@ -415,6 +501,7 @@ export interface IntegrationStatusResponse {
 }
 
 export interface DecisionAnalysisResponse {
+  appliedTerritory: ProvinceFilter;
   territoryCounts: CutSummary['territory'];
   cantonMetrics: Array<{
     canton: string;
@@ -425,6 +512,14 @@ export interface DecisionAnalysisResponse {
     utilizationPct: number;
     fleetCapacity: number;
     healthyRatioPct: number;
+  }>;
+  coverageGaps: Array<{
+    canton: string;
+    province: string;
+    warehouses: number;
+    utilizationPct: number;
+    gapLevel: 'Alta' | 'Media' | 'Baja';
+    summary: string;
   }>;
   recommendations: Array<{
     id: string;

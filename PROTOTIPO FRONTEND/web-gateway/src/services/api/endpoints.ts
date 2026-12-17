@@ -13,9 +13,13 @@ import type {
 } from '@/shared/contracts';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useFilterStore } from '@/stores/useFilterStore';
+import { useRbacPolicyStore } from '@/stores/useRbacPolicyStore';
 
-function useCurrentRoleKey() {
-  return useAuthStore((s) => s.session?.role ?? 'invitado');
+function useCurrentRoleScope() {
+  const role = useAuthStore((s) => s.session?.role ?? 'invitado');
+  const effectiveTerritory = useRbacPolicyStore((s) => s.territoryByRole[role]);
+  const policyVersion = useRbacPolicyStore((s) => s.policyVersion);
+  return { role, effectiveTerritory, policyVersion };
 }
 
 function useFiltersSnapshot(): FilterState {
@@ -23,16 +27,17 @@ function useFiltersSnapshot(): FilterState {
   const canton = useFilterStore((s) => s.canton);
   const tipoDistribuidor = useFilterStore((s) => s.tipoDistribuidor);
   const productCode = useFilterStore((s) => s.productCode);
+  const distributorRuc = useFilterStore((s) => s.distributorRuc);
   const status = useFilterStore((s) => s.status);
   const period = useFilterStore((s) => s.period);
   const search = useFilterStore((s) => s.search);
-  return { province, canton, tipoDistribuidor, productCode, status, period, search };
+  return { province, canton, tipoDistribuidor, productCode, distributorRuc, status, period, search };
 }
 
 export function useOverviewQuery() {
-  const role = useCurrentRoleKey();
+  const { role, effectiveTerritory, policyVersion } = useCurrentRoleScope();
   return useQuery({
-    queryKey: ['overview', role],
+    queryKey: ['overview', role, effectiveTerritory, policyVersion],
     queryFn: async ({ signal }) => {
       const { data } = await gatewayClient.get<OverviewResponse>('/commercial/overview', { signal });
       return data;
@@ -53,10 +58,10 @@ export function useGeographyQuery() {
 }
 
 export function useGisWarehousesQuery() {
-  const role = useCurrentRoleKey();
+  const { role, effectiveTerritory, policyVersion } = useCurrentRoleScope();
   const filters = useFiltersSnapshot();
   return useQuery({
-    queryKey: ['gis-warehouses', role, filters],
+    queryKey: ['gis-warehouses', role, effectiveTerritory, policyVersion, filters],
     queryFn: async ({ signal }) => {
       const { data } = await gatewayClient.get<GisWarehousesResponse>('/gis/warehouses', {
         params: filters,
@@ -70,9 +75,9 @@ export function useGisWarehousesQuery() {
 }
 
 export function useWarehouseDetailQuery(idBodega: string | null) {
-  const role = useCurrentRoleKey();
+  const { role, effectiveTerritory, policyVersion } = useCurrentRoleScope();
   return useQuery({
-    queryKey: ['warehouse-detail', role, idBodega],
+    queryKey: ['warehouse-detail', role, effectiveTerritory, policyVersion, idBodega],
     enabled: Boolean(idBodega),
     queryFn: async ({ signal }) => {
       const { data } = await gatewayClient.get<WarehouseDetailResponse>(`/gis/warehouses/${idBodega}`, {
@@ -85,10 +90,10 @@ export function useWarehouseDetailQuery(idBodega: string | null) {
 }
 
 export function useCommercialAnalyticsQuery() {
-  const role = useCurrentRoleKey();
+  const { role, effectiveTerritory, policyVersion } = useCurrentRoleScope();
   const filters = useFiltersSnapshot();
   return useQuery({
-    queryKey: ['commercial-analytics', role, filters],
+    queryKey: ['commercial-analytics', role, effectiveTerritory, policyVersion, filters],
     queryFn: async ({ signal }) => {
       const { data } = await gatewayClient.get<CommercialAnalyticsResponse>('/commercial/analytics', {
         params: filters,
@@ -102,10 +107,10 @@ export function useCommercialAnalyticsQuery() {
 }
 
 export function useTerritorialCoverageQuery() {
-  const role = useCurrentRoleKey();
+  const { role, effectiveTerritory, policyVersion } = useCurrentRoleScope();
   const filters = useFiltersSnapshot();
   return useQuery({
-    queryKey: ['territorial-coverage', role, filters],
+    queryKey: ['territorial-coverage', role, effectiveTerritory, policyVersion, filters],
     queryFn: async ({ signal }) => {
       const { data } = await gatewayClient.get<TerritorialCoverageResponse>('/territorial/coverage', {
         params: filters,
@@ -119,9 +124,9 @@ export function useTerritorialCoverageQuery() {
 }
 
 export function useIntegrationStatusQuery() {
-  const role = useCurrentRoleKey();
+  const { role, policyVersion } = useCurrentRoleScope();
   return useQuery({
-    queryKey: ['integration-status', role],
+    queryKey: ['integration-status', role, policyVersion],
     queryFn: async ({ signal }) => {
       const { data } = await gatewayClient.get<IntegrationStatusResponse>('/integration/status', {
         signal,
@@ -133,10 +138,10 @@ export function useIntegrationStatusQuery() {
 }
 
 export function useDecisionAnalysisQuery() {
-  const role = useCurrentRoleKey();
+  const { role, effectiveTerritory, policyVersion } = useCurrentRoleScope();
   const filters = useFiltersSnapshot();
   return useQuery({
-    queryKey: ['decision-analysis', role, filters],
+    queryKey: ['decision-analysis', role, effectiveTerritory, policyVersion, filters],
     queryFn: async ({ signal }) => {
       const { data } = await gatewayClient.get<DecisionAnalysisResponse>('/decisions/analysis', {
         params: filters,

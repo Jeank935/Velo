@@ -6,6 +6,7 @@ import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import type { ModuleId } from '@/shared/contracts';
 import { isModulePermitted } from '@/shared/rbac/roles';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useRbacPolicyStore } from '@/stores/useRbacPolicyStore';
 
 const LoginPage = React.lazy(() => import('@/features/iam-access/LoginPage'));
 const OverviewPage = React.lazy(() => import('@/features/overview/OverviewPage'));
@@ -47,7 +48,8 @@ function RequireModule({
   children: React.ReactNode;
 }) {
   const role = useAuthStore((s) => s.session?.role ?? 'invitado');
-  if (!isModulePermitted(role, moduleId)) {
+  const overrideViews = useRbacPolicyStore((s) => s.viewsByRole[role]);
+  if (!isModulePermitted(role, moduleId, overrideViews)) {
     return <Navigate to="/" replace />;
   }
   return <>{children}</>;

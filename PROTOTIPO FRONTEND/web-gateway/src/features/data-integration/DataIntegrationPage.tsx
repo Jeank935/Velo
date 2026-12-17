@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle2, Database, Layers, Search, Shield } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Database,
+  Layers,
+  Lock,
+  RefreshCw,
+  Search,
+  Shield,
+} from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -11,18 +20,34 @@ import {
 } from 'recharts';
 import { ModuleHero } from '@/components/layout/ModuleHero';
 import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useIntegrationStatusQuery } from '@/services/api/endpoints';
-import { formatNumber } from '@/shared/utils/format';
+import { getRoleCapabilities, ROLES } from '@/shared/rbac/roles';
+import { formatCutDate, formatNumber } from '@/shared/utils/format';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { useOperationalStateStore } from '@/stores/useOperationalStateStore';
 import { useUiStore } from '@/stores/useUiStore';
 
 type QualityTab = 'errors' | 'geo' | 'quotas' | 'arch' | 'schema';
 
 export default function DataIntegrationPage() {
+  const role = useAuthStore((s) => s.session?.role ?? 'invitado');
+  const capabilities = getRoleCapabilities(role);
+
   const { data, isLoading } = useIntegrationStatusQuery();
   const openWarehouseDrawer = useUiStore((s) => s.openWarehouseDrawer);
+  const addToast = useUiStore((s) => s.addToast);
+
+  const syncConfig = useOperationalStateStore((s) => s.syncConfig);
+  const locationValidations = useOperationalStateStore((s) => s.locationValidations);
+  const updateSyncConfig = useOperationalStateStore((s) => s.updateSyncConfig);
+  const runSimulatedSync = useOperationalStateStore((s) => s.runSimulatedSync);
+  const runSimulatedGeocoding = useOperationalStateStore((s) => s.runSimulatedGeocoding);
+  const setLocationValidation = useOperationalStateStore((s) => s.setLocationValidation);
+
   const [tab, setTab] = useState<QualityTab>('geo');
   const [schemaSearch, setSchemaSearch] = useState('');
 
@@ -74,12 +99,33 @@ export default function DataIntegrationPage() {
     },
   ];
 
+  const handleRunSync = () => {
+    runSimulatedSync(ROLES[role].name);
+    addToast('Sincronización controlada simulada ejecutada sin impacto al core Odoo.', 'good');
+  };
+
+  const handleRunGeoBatch = () => {
+    runSimulatedGeocoding(ROLES[role].name, 4);
+    addToast('Lote de geocodificación simulado registrado en ServicioMapas.', 'good');
+  };
+
+  const handleValidate = (idBodega: string, status: 'validada' | 'rechazada', bodega: string) => {
+    setLocationValidation(
+      idBodega,
+      status,
+      status === 'validada' ? 'Coordenada verificada en tablero' : 'Marcada para corrección en Odoo',
+      ROLES[role].name
+    );
+    addToast(`Ubicación de ${bodega} marcada como ${status}.`, status === 'validada' ? 'good' : 'info');
+  };
+
   return (
     <div className="grid gap-4">
       <ModuleHero
-        overline="Calidad y trazabilidad (CU-4.1–4.3)"
+        overline="Integración, geocodificación y calidad (CU-4.1–4.3)"
         title="Integración y calidad"
-        description="Revisa qué se pudo recuperar desde Odoo ERP, qué filas requieren conciliación y cómo se preparó el corte."
+        description="Supervisa la extracción de Odoo ERP, el control de sincronización desacoplada y el saneamiento de ubicaciones y cupos."
+        accentColor={ROLES[role].accentColor}
         icon={<Database className="h-6 w-6" />}
       />
 
@@ -96,6 +142,87 @@ export default function DataIntegrationPage() {
           </div>
         ))}
       </div>
+
+      {/* Gobierno técnico CU-4.1 / CU-4.2 (diferenciado por rol) */}
+      <Card
+        title="Gobierno de sincronización Odoo y geocodificación (CU-4.1.3 / CU-4.2)"
+        subtitle="Acciones administrativas sobre OdooConector, Sincronización y ServicioMapas (simulación de prototipo)"
+        action={
+          !capabilities.canConfigureSync ? (
+            <Badge variant="demo">
+              <Lock className="mr-1 inline h-3 w-3" aria-hidden="true" />
+              Solo lectura ({ROLES[role].name})
+            </Badge>
+          ) : (
+            <Badge variant="live">Modo administración</Badge>
+          )
+        }
+      >
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_1fr]">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+            <div className="rounded-xl border border-[#DCE5F2] bg-[#F8FBFD] p-3">
+              <span className="block text-[#53647A]">Modo de sincronización</span>
+              <strong className="mt-1 block text-sm text-[#1E3264]">
+                {syncConfig.mode === 'controlada' ? 'Controlada (por lotes)' : 'Tiempo real (webhook)'}
+              </strong>
+              <span className="mt-1 block text-[11px] text-[#53647A]">{syncConfig.frequency}</span>
+            </div>
+            <div className="rounded-xl border border-[#DCE5F2] bg-[#F8FBFD] p-3">
+              <span className="block text-[#53647A]">Último corte / sync</span>
+              <strong className="mt-1 block text-xs text-[#1E3264]">
+                {formatCutDate(syncConfig.lastSyncAt)}
+              </strong>
+              <span className="mt-1 block text-[11px] text-[#53647A]">
+                {syncConfig.recordsProcessed} reg. · {syncConfig.duplicatesSkipped} dup. omitido
+              </span>
+            </div>
+            <div className="rounded-xl border border-[#DCE5F2] bg-[#F8FBFD] p-3">
+              <span className="block text-[#53647A]">Geocodificación (CU-4.2.1)</span>
+              <strong className="mt-1 block text-sm text-[#1E3264]">
+                {syncConfig.geocodedBatchCount} ubicaciones
+              </strong>
+              <span className="mt-1 block text-[11px] text-[#53647A]">Motor OSM / Nominatim / ADM1</span>
+            </div>
+          </div>
+
+          {capabilities.canConfigureSync ? (
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#DCE5F2] bg-[#F5F9FC] p-3 text-xs">
+              <select
+                aria-label="Modo de sincronización Odoo"
+                value={syncConfig.mode}
+                onChange={(e) =>
+                  updateSyncConfig({
+                    mode: e.target.value as 'controlada' | 'tiempoReal',
+                    frequency:
+                      e.target.value === 'controlada'
+                        ? 'Cada 1 hora (incremental)'
+                        : 'Cola de eventos asíncrona',
+                  })
+                }
+                className="min-h-[38px] rounded-lg border border-[#67768A] bg-white px-2.5 text-xs font-semibold text-[#1E3264]"
+              >
+                <option value="controlada">Controlada (cada 1 h)</option>
+                <option value="tiempoReal">Tiempo real (asíncrona)</option>
+              </select>
+              <Button size="sm" variant="primary" onClick={handleRunSync}>
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                Sincronizar Odoo (demo)
+              </Button>
+              <Button size="sm" variant="soft" onClick={handleRunGeoBatch}>
+                Geocodificar lote (demo)
+              </Button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 rounded-xl border border-[#E5EDF4] bg-[#F8FAFC] p-3 text-xs text-[#53647A]">
+              <Lock className="h-4 w-4 shrink-0 text-[#BC821B]" aria-hidden="true" />
+              <span>
+                La configuración de conectores Odoo (<code>CU-4.1</code>) y carga de límites/geocodificación (
+                <code>CU-4.2</code>) corresponde exclusivamente al <strong>Administrador del Sistema</strong>.
+              </span>
+            </div>
+          )}
+        </div>
+      </Card>
 
       {/* KPIs */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
@@ -231,8 +358,12 @@ export default function DataIntegrationPage() {
 
       {/* Explorador detallado de anomalías y Campos API */}
       <Card
-        title="Inspector de incidencias y esquema Odoo"
-        subtitle="Explora los registros exactos con anomalías geoespaciales, descuadres, alertas ARCH o el catálogo de campos API"
+        title="Inspector de incidencias y esquema Odoo (CU-4.3)"
+        subtitle={
+          capabilities.canValidateLocations
+            ? 'Como Analista o Administrador puedes validar o rechazar ubicaciones anómalas (ValidacionUbicacion).'
+            : 'Modo consulta operativa: la validación/corrección de ubicaciones corresponde a Analista o Administrador.'
+        }
       >
         <div className="mb-4 flex flex-wrap gap-2">
           {[
@@ -270,31 +401,64 @@ export default function DataIntegrationPage() {
                     <th className="p-2.5">Localidad</th>
                     <th className="p-2.5">Lat / Lon origen</th>
                     <th className="p-2.5">Diagnóstico</th>
-                    <th className="p-2.5">Ficha</th>
+                    <th className="p-2.5">Validación (CU-4.3.2)</th>
+                    <th className="p-2.5">Acción</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {data.geoAnomalies.map((w) => (
-                    <tr key={w.idBodega} className="border-b border-[#EDF2F7]">
-                      <td className="p-2.5 font-bold text-[#1E3264]">{w.bodega}</td>
-                      <td className="p-2.5 text-[#53647A]">{w.cantonHint}</td>
-                      <td className="p-2.5 font-mono text-[11px]">
-                        {w.latitud}, {w.longitud}
-                      </td>
-                      <td className="p-2.5">
-                        <Badge variant="demo">{w.geoReason}</Badge>
-                      </td>
-                      <td className="p-2.5">
-                        <button
-                          type="button"
-                          onClick={() => openWarehouseDrawer(w.idBodega)}
-                          className="font-bold text-[#006C82] underline"
-                        >
-                          Ver
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                  {data.geoAnomalies.map((w) => {
+                    const vState = locationValidations[w.idBodega]?.status ?? 'pendiente';
+                    return (
+                      <tr key={w.idBodega} className="border-b border-[#EDF2F7]">
+                        <td className="p-2.5 font-bold text-[#1E3264]">{w.bodega}</td>
+                        <td className="p-2.5 text-[#53647A]">{w.cantonHint}</td>
+                        <td className="p-2.5 font-mono text-[11px]">
+                          {w.latitud}, {w.longitud}
+                        </td>
+                        <td className="p-2.5">
+                          <Badge variant="demo">{w.geoReason}</Badge>
+                        </td>
+                        <td className="p-2.5">
+                          <Badge
+                            variant={
+                              vState === 'validada' ? 'live' : vState === 'rechazada' ? 'danger' : 'gray'
+                            }
+                          >
+                            {vState}
+                          </Badge>
+                        </td>
+                        <td className="p-2.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openWarehouseDrawer(w.idBodega)}
+                              className="font-bold text-[#006C82] underline"
+                            >
+                              Ver
+                            </button>
+                            {capabilities.canValidateLocations && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleValidate(w.idBodega, 'validada', w.bodega)}
+                                  className="rounded border border-[#B5E2D0] bg-[#EDF9F4] px-2 py-0.5 text-[11px] font-bold text-[#16835D]"
+                                >
+                                  Validar
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleValidate(w.idBodega, 'rechazada', w.bodega)}
+                                  className="rounded border border-[#F3C5C9] bg-[#FDEEEF] px-2 py-0.5 text-[11px] font-bold text-[#9E2B37]"
+                                >
+                                  Rechazar
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

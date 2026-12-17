@@ -1,11 +1,15 @@
-import { RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Lock, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { ProvinceFilter, TipoDistribuidorFilter, WarehouseStatusFilter } from '@/shared/contracts';
+import { canViewOperationalDetail } from '@/shared/lopdp/privacy';
+import { useAuthStore } from '@/stores/useAuthStore';
 import { useFilterStore } from '@/stores/useFilterStore';
+import { useRbacPolicyStore } from '@/stores/useRbacPolicyStore';
 
 interface DynamicFilterBarProps {
   availableCantons?: string[];
   availableProducts?: Array<{ codigo: string; producto: string }>;
+  availableDistributors?: Array<{ ruc: string; maskedRuc: string; razonSocial: string }>;
   showExtendedFilters?: boolean;
   totalMatching?: number;
 }
@@ -13,13 +17,20 @@ interface DynamicFilterBarProps {
 export function DynamicFilterBar({
   availableCantons = [],
   availableProducts = [],
+  availableDistributors = [],
   showExtendedFilters = true,
   totalMatching,
 }: DynamicFilterBarProps) {
+  const role = useAuthStore((s) => s.session?.role ?? 'invitado');
+  const effectiveTerritory = useRbacPolicyStore((s) => s.territoryByRole[role]);
+  const isProvinceLocked = effectiveTerritory !== 'all';
+  const showDistributorFilter = canViewOperationalDetail(role) && availableDistributors.length > 0;
+
   const province = useFilterStore((s) => s.province);
   const canton = useFilterStore((s) => s.canton);
   const tipoDistribuidor = useFilterStore((s) => s.tipoDistribuidor);
   const productCode = useFilterStore((s) => s.productCode);
+  const distributorRuc = useFilterStore((s) => s.distributorRuc);
   const status = useFilterStore((s) => s.status);
   const period = useFilterStore((s) => s.period);
   const search = useFilterStore((s) => s.search);
@@ -28,13 +39,16 @@ export function DynamicFilterBar({
   const setCanton = useFilterStore((s) => s.setCanton);
   const setTipoDistribuidor = useFilterStore((s) => s.setTipoDistribuidor);
   const setProductCode = useFilterStore((s) => s.setProductCode);
+  const setDistributorRuc = useFilterStore((s) => s.setDistributorRuc);
   const setStatus = useFilterStore((s) => s.setStatus);
   const setPeriod = useFilterStore((s) => s.setPeriod);
   const setSearch = useFilterStore((s) => s.setSearch);
   const resetFilters = useFilterStore((s) => s.resetFilters);
 
+  const displayedProvince = isProvinceLocked ? effectiveTerritory : province;
+
   const chips: Array<{ key: string; label: string; onClear: () => void }> = [];
-  if (province !== 'all') {
+  if (!isProvinceLocked && province !== 'all') {
     chips.push({ key: 'prov', label: `Provincia: ${province}`, onClear: () => setProvince('all') });
   }
   if (canton !== 'all') {
@@ -54,6 +68,14 @@ export function DynamicFilterBar({
       onClear: () => setProductCode('all'),
     });
   }
+  if (showDistributorFilter && distributorRuc !== 'all') {
+    const dist = availableDistributors.find((d) => d.ruc === distributorRuc);
+    chips.push({
+      key: 'dist',
+      label: `Distribuidor: ${dist?.razonSocial || distributorRuc}`,
+      onClear: () => setDistributorRuc('all'),
+    });
+  }
   if (status !== 'all') {
     chips.push({ key: 'status', label: `Estado: ${status}`, onClear: () => setStatus('all') });
   }
@@ -65,12 +87,16 @@ export function DynamicFilterBar({
     <section className="lojagas-card px-4 py-4" aria-label="Filtros dinámicos territoriales">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.15fr_1fr_1fr_1fr_auto] lg:items-end">
         <label className="grid min-w-0 gap-1">
-          <span className="text-xs font-bold text-[#1E3264]">Provincia (contexto compartido)</span>
+          <span className="flex items-center gap-1.5 text-xs font-bold text-[#1E3264]">
+            <span>Provincia (contexto compartido)</span>
+            {isProvinceLocked && <Lock className="h-3.5 w-3.5 text-[#BC821B]" aria-hidden="true" />}
+          </span>
           <select
             id="filter-province"
-            value={province}
+            value={displayedProvince}
+            disabled={isProvinceLocked}
             onChange={(e) => setProvince(e.target.value as ProvinceFilter)}
-            className="min-h-[44px] w-full min-w-0 rounded-[9px] border border-[#67768A] bg-white px-3 text-sm text-[#19263E]"
+            className="min-h-[44px] w-full min-w-0 rounded-[9px] border border-[#67768A] bg-white px-3 text-sm text-[#19263E] disabled:cursor-not-allowed disabled:bg-[#F3F6FA] disabled:text-[#53647A]"
           >
             <option value="all">Ambas provincias (Loja + Zamora)</option>
             <option value="Loja">Loja</option>
@@ -131,14 +157,16 @@ export function DynamicFilterBar({
         ) : (
           <div className="sm:col-span-2 lg:col-span-3">
             <p className="m-0 text-xs text-[#53647A]">
-              La selección de provincia se conserva al navegar entre vistas territoriales, geoespaciales y de decisión.
+              {isProvinceLocked
+                ? `Tu perfil tiene restringida la visibilidad territorial a ${effectiveTerritory} (CU-6.3.2).`
+                : 'La selección de provincia se conserva al navegar entre vistas territoriales, geoespaciales y de decisión.'}
             </p>
           </div>
         )}
 
         <div className="flex items-center gap-2">
           <Button
-            onClick={resetFilters}
+            onClick={() => resetFilters(effectiveTerritory)}
             disabled={chips.length === 0}
             title="Restablecer filtros"
             className="w-full lg:w-auto"
@@ -149,14 +177,25 @@ export function DynamicFilterBar({
         </div>
       </div>
 
+      {isProvinceLocked && (
+        <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[#F3DFAF] bg-[#FFF8E6] px-2.5 py-1 text-[11px] font-bold text-[#73500D]">
+          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Alcance territorial RBAC: {effectiveTerritory} (CU-6.3.2)</span>
+        </div>
+      )}
+
       {showExtendedFilters && (
         <details className="mt-3 border-t border-[#DCE5F2] pt-2.5">
           <summary className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-bold text-[#1E3264]">
             <SlidersHorizontal className="h-3.5 w-3.5 text-[#006C82]" aria-hidden="true" />
-            <span>Más filtros (estado, período y búsqueda)</span>
+            <span>Más filtros (estado, distribuidor, período y búsqueda)</span>
           </summary>
 
-          <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div
+            className={`mt-2.5 grid grid-cols-1 gap-3 ${
+              showDistributorFilter ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'
+            }`}
+          >
             <label className="grid min-w-0 gap-1">
               <span className="text-xs font-bold text-[#53647A]">Estado operativo</span>
               <select
@@ -171,6 +210,24 @@ export function DynamicFilterBar({
                 <option value="arch_warning">Con alerta ARCH</option>
               </select>
             </label>
+
+            {showDistributorFilter && (
+              <label className="grid min-w-0 gap-1">
+                <span className="text-xs font-bold text-[#53647A]">Distribuidor (CU-6.1.3)</span>
+                <select
+                  value={distributorRuc}
+                  onChange={(e) => setDistributorRuc(e.target.value)}
+                  className="min-h-[44px] w-full rounded-[9px] border border-[#67768A] bg-white px-3 text-sm text-[#19263E]"
+                >
+                  <option value="all">Todos los distribuidores ({availableDistributors.length})</option>
+                  {availableDistributors.map((d) => (
+                    <option key={d.ruc} value={d.ruc}>
+                      {d.razonSocial} ({d.maskedRuc})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
 
             <label className="grid min-w-0 gap-1">
               <span className="text-xs font-bold text-[#53647A]">Período de corte</span>

@@ -1,11 +1,18 @@
-import type { GeoFeatureCollection, ProvinceFilter, Warehouse } from '@/shared/contracts';
+import type {
+  CompetitorPoint,
+  GeoFeatureCollection,
+  ProvinceFilter,
+  Warehouse,
+} from '@/shared/contracts';
 import { formatNumber } from '@/shared/utils/format';
 
 interface RegionalSvgMapProps {
   geography: GeoFeatureCollection;
   selectedProvince: ProvinceFilter;
+  lockedProvince?: ProvinceFilter;
   territoryCounts: { Loja: number; 'Zamora Chinchipe': number };
   warehouses?: Warehouse[];
+  competitors?: CompetitorPoint[];
   showPoints?: boolean;
   onSelectProvince: (province: ProvinceFilter) => void;
   onSelectWarehouse?: (idBodega: string) => void;
@@ -37,8 +44,10 @@ function mapPath(geometry: GeoFeatureCollection['features'][number]['geometry'])
 export function RegionalSvgMap({
   geography,
   selectedProvince,
+  lockedProvince = 'all',
   territoryCounts,
   warehouses = [],
+  competitors = [],
   showPoints = true,
   onSelectProvince,
   onSelectWarehouse,
@@ -61,8 +70,11 @@ export function RegionalSvgMap({
         {geography.features.map((feature, idx) => {
           const name = feature.properties.shapeName;
           const count = territoryCounts[name];
+          const isLockedOut = lockedProvince !== 'all' && lockedProvince !== name;
           const isPressed = selectedProvince === name;
-          const label = `${name}, bodegas: ${formatNumber(count)}`;
+          const label = isLockedOut
+            ? `${name}, acceso restringido por rol`
+            : `${name}, bodegas: ${formatNumber(count)}`;
           return (
             <path
               key={name}
@@ -70,11 +82,17 @@ export function RegionalSvgMap({
               d={mapPath(feature.geometry)}
               fillRule="evenodd"
               role="button"
-              tabIndex={0}
+              tabIndex={isLockedOut ? -1 : 0}
+              aria-disabled={isLockedOut || undefined}
               aria-pressed={isPressed}
               aria-label={label}
-              onClick={() => onSelectProvince(isPressed ? 'all' : name)}
+              style={isLockedOut ? { opacity: 0.25, cursor: 'not-allowed' } : undefined}
+              onClick={() => {
+                if (isLockedOut || lockedProvince !== 'all') return;
+                onSelectProvince(isPressed ? 'all' : name);
+              }}
               onKeyDown={(e) => {
+                if (isLockedOut || lockedProvince !== 'all') return;
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
                   onSelectProvince(isPressed ? 'all' : name);
@@ -107,6 +125,25 @@ export function RegionalSvgMap({
             >
               <title>{`${w.bodega} (${w.cantonHint})`}</title>
             </circle>
+          );
+        })}
+
+        {competitors.map((comp) => {
+          const [cx, cy] = mapProject(comp.longitud, comp.latitud);
+          return (
+            <rect
+              key={comp.id}
+              x={cx - 4}
+              y={cy - 4}
+              width={8}
+              height={8}
+              rx={2}
+              fill="#8359C1"
+              stroke="#FFFFFF"
+              strokeWidth={1.3}
+            >
+              <title>{`${comp.nombre} (${comp.canton} · Referencia)`}</title>
+            </rect>
           );
         })}
 

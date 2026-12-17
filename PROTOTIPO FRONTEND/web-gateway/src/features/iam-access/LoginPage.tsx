@@ -5,8 +5,12 @@ import { LojagasLogo } from '@/components/brand/LojagasLogo';
 import { Button } from '@/components/ui/Button';
 import { ModalDialog } from '@/components/ui/ModalDialog';
 import type { RoleId } from '@/shared/contracts';
+import { canViewOperationalDetail } from '@/shared/lopdp/privacy';
 import { ROLES } from '@/shared/rbac/roles';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useFilterStore } from '@/stores/useFilterStore';
+import { useRbacPolicyStore } from '@/stores/useRbacPolicyStore';
+import { useUiStore } from '@/stores/useUiStore';
 
 const REMEMBERED_USER_KEY = 'lojagas_remembered_user';
 
@@ -32,6 +36,16 @@ export default function LoginPage() {
   const [forgotOpen, setForgotOpen] = useState(false);
   const [localError, setLocalError] = useState('');
 
+  const syncFilterAndNavigate = () => {
+    const activeRole = useAuthStore.getState().session?.role ?? 'invitado';
+    const nextTerritory = useRbacPolicyStore.getState().getEffectiveTerritory(activeRole);
+    useFilterStore
+      .getState()
+      .syncWithTerritory(nextTerritory, canViewOperationalDetail(activeRole));
+    useUiStore.getState().closeWarehouseDrawer();
+    navigate('/');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError('');
@@ -51,7 +65,7 @@ export default function LoginPage() {
       } catch {
         // ignore storage errors
       }
-      navigate('/');
+      syncFilterAndNavigate();
     }
   };
 
@@ -59,14 +73,14 @@ export default function LoginPage() {
     setLocalError('');
     clearError();
     const ok = await loginWithSso('gerente');
-    if (ok) navigate('/');
+    if (ok) syncFilterAndNavigate();
   };
 
   const handleQuickRole = async (role: RoleId) => {
     setLocalError('');
     clearError();
     const ok = await loginAsDemoRole(role);
-    if (ok) navigate('/');
+    if (ok) syncFilterAndNavigate();
   };
 
   const displayError = localError || authError;
@@ -268,12 +282,15 @@ export default function LoginPage() {
                 type="button"
                 disabled={isAuthenticating}
                 onClick={() => handleQuickRole(role.id)}
-                className="flex min-h-[44px] items-center gap-2 rounded-[10px] border border-[#DCE5F2] bg-[#F8FBFD] px-2.5 py-2 text-left text-xs transition hover:border-[#009DC0] hover:bg-[#E9F8FC]"
+                className="flex min-h-[48px] items-center gap-2 rounded-[10px] border border-[#DCE5F2] bg-[#F8FBFD] px-2.5 py-2 text-left text-xs transition hover:border-[#009DC0] hover:bg-[#E9F8FC]"
               >
                 <UserCheck className="h-4 w-4 shrink-0 text-[#006C82]" aria-hidden="true" />
                 <span className="min-w-0">
                   <strong className="block truncate text-[#1E3264]">{role.name}</strong>
-                  <small className="block truncate text-[11px] text-[#53647A]">{role.accessLevel}</small>
+                  <small className="block truncate text-[11px] text-[#53647A]">
+                    {role.defaultTerritory !== 'all' ? `Solo ${role.defaultTerritory}` : role.shortLabel} ·{' '}
+                    {role.permissionLevel}
+                  </small>
                 </span>
               </button>
             ))}
