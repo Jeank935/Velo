@@ -1,0 +1,155 @@
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --navy: #1E3264;
+  --navy2: #10234B;
+  --navy3: #0C1935;
+  --cyan: #009DC0;
+  --cyan-light: #E7F8FB;
+  --amber: #F4A713;
+  --bg: #F5F7FB;
+  --white: #FFFFFF;
+  --ink: #19263E;
+  --muted: #53647A;
+  --text-accent: #006C82;
+  --line: #DCE5F2;
+  --success: #16835D;
+  --danger: #C83F49;
+  --shadow: 0 12px 40px rgba(24, 46, 85, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 0.875rem/1.5 Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+::selection {
+  background: #C2F2FA;
+}
+
+:focus-visible {
+  outline: 3px solid #006F87;
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -100px;
+  z-index: 120;
+  background: var(--navy);
+  color: #ffffff;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.lojagas-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.lojagas-note {
+  border-left: 4px solid var(--cyan);
+  background: #E7F8FB;
+  color: #24455E;
+  padding: 12px 15px;
+  border-radius: 0 10px 10px 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.lojagas-quality-note {
+  border-left-color: var(--amber);
+  background: #FFF5DF;
+  color: #58401D;
+}
+
+.lojagas-svg-map path {
+  fill: #A5D6E2;
+  stroke: #1E3264;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 0.15s ease;
+}
+
+.lojagas-svg-map path:hover {
+  fill: #69C5D7;
+}
+
+.lojagas-svg-map path[aria-pressed='true'] {
+  fill: #F4C665;
+  stroke-width: 4;
+}
+
+.lojagas-svg-map path:focus-visible {
+  stroke: #0C1935;
+  stroke-width: 6;
+  outline: none;
+}
+
+.lojagas-svg-map text.province-label {
+  font: 700 19px Inter, system-ui, sans-serif;
+  fill: #10234B;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 4px;
+  pointer-events: none;
+}
+
+body.high-contrast {
+  --bg: #EFF4FA;
+  --muted: #2E425D;
+  --line: #8DA9C4;
+}
+
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+body.compact-ui .lojagas-card-header {
+  padding-top: 12px;
+  padding-bottom: 8px;
+}
+
+body.compact-ui .lojagas-card-body {
+  padding-bottom: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
