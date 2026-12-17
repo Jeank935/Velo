@@ -1,14 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" compressed="false">
   <diagram name="01 - Diagrama de despliegue UML" id="lg0">
-    <mxGraphModel page="1" grid="1" gridSize="10" background="#FFFFFF" pageWidth="3200" pageHeight="2110" math="0" shadow="0">
+    <mxGraphModel page="1" grid="1" gridSize="10" background="#FFFFFF" pageWidth="3900" pageHeight="2110" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="v2" parent="1" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=30;fontStyle=1;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Loja Gas   /   Diagrama de despliegue UML">
           <mxGeometry as="geometry" x="40" y="18" width="3120" height="40" />
         </mxCell>
-        <mxCell id="v3" parent="1" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=18;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Vista física · Líneas continuas entre nodos UML · Flechas discontinuas de dependencia entre componentes">
+        <mxCell id="v3" parent="1" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=18;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Vista física · Líneas continuas entre nodos UML · Los cuadrados identifican los puntos de escucha TCP">
           <mxGeometry as="geometry" x="41" y="64" width="3120" height="28" />
         </mxCell>
         <mxCell id="e4" parent="1" edge="1" style="edgeStyle=none;strokeColor=#191919;strokeWidth=1.65;startArrow=none;endArrow=none;rounded=0;">
@@ -75,7 +75,7 @@
         <mxCell id="v16" parent="v11" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Navegador web">
           <mxGeometry as="geometry" x="16" y="26" width="232" height="30" />
         </mxCell>
-        <mxCell id="v17" parent="v11" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;fontSize=15;" value="«artifact»&#10;AplicacionWeb (React SPA)">
+        <mxCell id="v17" parent="v11" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;fontSize=15;" value="«artifact»&#10;React SPA · dist/">
           <mxGeometry as="geometry" x="15" y="68" width="234" height="75" />
         </mxCell>
         <mxCell id="v18" parent="1" vertex="1" style="group;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="">
@@ -133,7 +133,7 @@
         <mxCell id="v28" parent="v23" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Proxy inverso">
           <mxGeometry as="geometry" x="16" y="26" width="227" height="30" />
         </mxCell>
-        <mxCell id="v29" parent="v23" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="«artifact»&#10;Configuración del proxy">
+        <mxCell id="v29" parent="v23" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;fontSize=14;" value="«artifact»&#10;Configuración HTTPS/TLS&#10;y reglas del proxy · propuesta">
           <mxGeometry as="geometry" x="15" y="68" width="229" height="75" />
         </mxCell>
         <mxCell id="v30" parent="1" vertex="1" style="group;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="">
@@ -191,7 +191,7 @@
         <mxCell id="v40" parent="v35" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Servidor web">
           <mxGeometry as="geometry" x="16" y="26" width="227" height="30" />
         </mxCell>
-        <mxCell id="v41" parent="v35" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;fontSize=15;" value="«artifact»&#10;AplicacionWeb (React SPA)">
+        <mxCell id="v41" parent="v35" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;fontSize=15;fontSize=14;" value="«artifact»&#10;dist/ · build de React + Vite">
           <mxGeometry as="geometry" x="15" y="68" width="229" height="75" />
         </mxCell>
         <mxCell id="v42" parent="1" vertex="1" style="group;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="">
@@ -281,7 +281,7 @@
         <mxCell id="v59" parent="v54" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Contenedor de ApiAnalitica">
           <mxGeometry as="geometry" x="16" y="26" width="493" height="30" />
         </mxCell>
-        <mxCell id="v60" parent="v54" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="«artifact»&#10;Imagen Docker de ApiAnalitica">
+        <mxCell id="v60" parent="v54" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="«artifact»&#10;Imagen OCI de ApiAnalitica · propuesta">
           <mxGeometry as="geometry" x="15" y="68" width="495" height="75" />
         </mxCell>
         <mxCell id="v61" parent="v54" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;fontStyle=1;" value="Componentes internos de ApiAnalitica">
@@ -316,7 +316,7 @@
         <mxCell id="v67" parent="v62" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Contenedor de MotorRecomendacion">
           <mxGeometry as="geometry" x="16" y="26" width="493" height="30" />
         </mxCell>
-        <mxCell id="v68" parent="v62" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="«artifact»&#10;Imagen Docker de MotorRecomendacion">
+        <mxCell id="v68" parent="v62" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="«artifact»&#10;Imagen OCI de MotorRecomendacion · propuesta">
           <mxGeometry as="geometry" x="15" y="68" width="495" height="75" />
         </mxCell>
         <mxCell id="v69" parent="v62" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Recomendaciones por zona">
@@ -351,7 +351,7 @@
         <mxCell id="v75" parent="v70" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Contenedor de ProcesoSincronizacion">
           <mxGeometry as="geometry" x="16" y="26" width="493" height="30" />
         </mxCell>
-        <mxCell id="v76" parent="v70" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="«artifact»&#10;Imagen Docker de ProcesoSincronizacion">
+        <mxCell id="v76" parent="v70" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="«artifact»&#10;Imagen OCI de ProcesoSincronizacion · propuesta">
           <mxGeometry as="geometry" x="15" y="68" width="495" height="75" />
         </mxCell>
         <mxCell id="v77" parent="v70" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Extracción, validación y carga">
@@ -386,7 +386,7 @@
         <mxCell id="v83" parent="v78" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="PostgreSQL + PostGIS">
           <mxGeometry as="geometry" x="16" y="26" width="385" height="30" />
         </mxCell>
-        <mxCell id="v84" parent="v78" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="«artifact»&#10;Esquema de BaseDatosAnalitica">
+        <mxCell id="v84" parent="v78" vertex="1" style="rounded=0;strokeColor=#333333;fillColor=#FFFFFF;fontSize=17;align=center;verticalAlign=middle;whiteSpace=wrap;;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;fontSize=15;" value="«artifact»&#10;DDL de BaseDatosAnalitica&#10;Referencia: propuesta v8, sección 2.2">
           <mxGeometry as="geometry" x="15" y="68" width="387" height="75" />
         </mxCell>
         <mxCell id="v85" parent="v78" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Datos persistentes e índices espaciales">
@@ -588,10 +588,10 @@
         <mxCell id="v146" parent="v142" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Las conexiones hacia Odoo y el geocodificador son salientes por TCP 443.">
           <mxGeometry as="geometry" x="14" y="84" width="956" height="26" />
         </mxCell>
-        <mxCell id="v147" parent="1" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=18;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="«node» y «device» identifican nodos UML. Un «executionEnvironment» también es un nodo UML y puede estar anidado en otro.">
+        <mxCell id="v147" parent="1" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=18;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="«node», «device» y «executionEnvironment» son nodos UML. El rótulo de cada enlace indica el protocolo y el puerto del destino.">
           <mxGeometry as="geometry" x="44" y="1982" width="3080" height="28" />
         </mxCell>
-        <mxCell id="v148" parent="1" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=18;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Flecha discontinua: del componente que usa al que presta la función. Líneas discontinuas sin flecha: notas.">
+        <mxCell id="v148" parent="1" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=18;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Flecha discontinua: dependencia entre componentes. Línea discontinua sin flecha: nota. Los recursos de la ficha son un supuesto de dimensionamiento.">
           <mxGeometry as="geometry" x="44" y="2025" width="3060" height="28" />
         </mxCell>
         <mxCell id="api-component-1" parent="v54" vertex="1" value="«component»&#10;APIGateway&#10;JWT, RBAC territorial y auditoría" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=0;html=0;">
@@ -714,6 +714,198 @@
               <mxPoint x="274" y="422.5" />
             </Array>
           </mxGeometry>
+        </mxCell>
+        <mxCell id="recv-e101" parent="1" vertex="1" value="" style="strokeWidth=1.7;strokeColor=#151515;fillColor=#FFFFFF;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="580.0" y="509.0" width="12" height="12" />
+        </mxCell>
+        <mxCell id="recv-e104" parent="1" vertex="1" value="" style="strokeWidth=1.7;strokeColor=#151515;fillColor=#FFFFFF;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="804.0" y="954.0" width="12" height="12" />
+        </mxCell>
+        <mxCell id="recv-e106" parent="1" vertex="1" value="" style="strokeWidth=1.7;strokeColor=#151515;fillColor=#FFFFFF;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="1257.0" y="509.0" width="12" height="12" />
+        </mxCell>
+        <mxCell id="recv-e108" parent="1" vertex="1" value="" style="strokeWidth=1.7;strokeColor=#151515;fillColor=#FFFFFF;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="2864.0" y="461.0" width="12" height="12" />
+        </mxCell>
+        <mxCell id="recv-e110" parent="1" vertex="1" value="" style="strokeWidth=1.7;strokeColor=#151515;fillColor=#FFFFFF;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="1372.5" y="1211.0" width="12" height="12" />
+        </mxCell>
+        <mxCell id="recv-e113" parent="1" vertex="1" value="" style="strokeWidth=1.7;strokeColor=#151515;fillColor=#FFFFFF;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="2264.0" y="1221.0" width="12" height="12" />
+        </mxCell>
+        <mxCell id="recv-e116" parent="1" vertex="1" value="" style="strokeWidth=1.7;strokeColor=#151515;fillColor=#FFFFFF;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="2264.0" y="1314.0" width="12" height="12" />
+        </mxCell>
+        <mxCell id="recv-e118" parent="1" vertex="1" value="" style="strokeWidth=1.7;strokeColor=#151515;fillColor=#FFFFFF;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="2472.5" y="1428.0" width="12" height="12" />
+        </mxCell>
+        <mxCell id="recv-e121" parent="1" vertex="1" value="" style="strokeWidth=1.7;strokeColor=#151515;fillColor=#FFFFFF;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="2864.0" y="1758.0" width="12" height="12" />
+        </mxCell>
+        <mxCell id="facts-title" parent="1" vertex="1" value="Fichas de nodos" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=27;fontStyle=1;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="46" width="590" height="37" />
+        </mxCell>
+        <mxCell id="facts-intro" parent="1" vertex="1" value="Arquitectura objetivo · Piloto Loja y Zamora" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=17;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="85" width="590" height="27" />
+        </mxCell>
+        <mxCell id="fact-0" parent="1" vertex="1" value="" style="strokeColor=#333333;fillColor=#F5F5F5;strokeWidth=1.3;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="130" width="600" height="147" />
+        </mxCell>
+        <mxCell id="fact-title-0" parent="1" vertex="1" value="Equipo del usuario" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=21;fontStyle=1;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="140" width="554" height="31" />
+        </mxCell>
+        <mxCell id="fact-line-0-0" parent="1" vertex="1" value="Dispositivo del usuario · CPU y RAM variables" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="179" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-0-1" parent="1" vertex="1" value="Navegador · React SPA (dist/)" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="203" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-0-2" parent="1" vertex="1" value="Salida HTTPS a la entrada web · TCP 443" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="227" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-1" parent="1" vertex="1" value="" style="strokeColor=#333333;fillColor=#F5F5F5;strokeWidth=1.3;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="312" width="600" height="147" />
+        </mxCell>
+        <mxCell id="fact-title-1" parent="1" vertex="1" value="Entrada web" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=21;fontStyle=1;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="322" width="554" height="31" />
+        </mxCell>
+        <mxCell id="fact-line-1-0" parent="1" vertex="1" value="Proxy inverso · ubicación prevista en la VM del piloto" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="361" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-1-1" parent="1" vertex="1" value="Configuración de reglas, HTTPS y TLS · propuesta" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="385" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-1-2" parent="1" vertex="1" value="Escucha 443 · salidas privadas 8080 y 8082" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="409" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-2" parent="1" vertex="1" value="" style="strokeColor=#333333;fillColor=#F5F5F5;strokeWidth=1.3;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="494" width="600" height="147" />
+        </mxCell>
+        <mxCell id="fact-title-2" parent="1" vertex="1" value="Frontend web" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=21;fontStyle=1;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="504" width="554" height="31" />
+        </mxCell>
+        <mxCell id="fact-line-2-0" parent="1" vertex="1" value="Servidor web · recursos compartidos de la VM" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="543" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-2-1" parent="1" vertex="1" value="Artefacto dist/ · build React + Vite" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="567" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-2-2" parent="1" vertex="1" value="Escucha privada 8080 desde la entrada web" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="591" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-3" parent="1" vertex="1" value="" style="strokeColor=#333333;fillColor=#F5F5F5;strokeWidth=1.3;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="676" width="600" height="147" />
+        </mxCell>
+        <mxCell id="fact-title-3" parent="1" vertex="1" value="Application Server y Docker Engine" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=21;fontStyle=1;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="686" width="554" height="31" />
+        </mxCell>
+        <mxCell id="fact-line-3-0" parent="1" vertex="1" value="Perfil inicial: 1 VM Linux · 4 vCPU · 8 GiB RAM" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="725" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-3-1" parent="1" vertex="1" value="160 GiB SSD como referencia · por medir bajo carga" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="749" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-3-2" parent="1" vertex="1" value="Recursos compartidos · red privada para los servicios" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="773" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-4" parent="1" vertex="1" value="" style="strokeColor=#333333;fillColor=#F5F5F5;strokeWidth=1.3;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="858" width="600" height="147" />
+        </mxCell>
+        <mxCell id="fact-title-4" parent="1" vertex="1" value="Contenedor de ApiAnalitica" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=21;fontStyle=1;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="868" width="554" height="31" />
+        </mxCell>
+        <mxCell id="fact-line-4-0" parent="1" vertex="1" value="Docker Engine · 8 componentes en el mismo proceso" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="907" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-4-1" parent="1" vertex="1" value="Imagen OCI de ApiAnalitica · propuesta" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="931" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-4-2" parent="1" vertex="1" value="Escucha 8082 · salidas 443, 8103 y 5432" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="955" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-5" parent="1" vertex="1" value="" style="strokeColor=#333333;fillColor=#F5F5F5;strokeWidth=1.3;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="1040" width="600" height="147" />
+        </mxCell>
+        <mxCell id="fact-title-5" parent="1" vertex="1" value="Contenedor de MotorRecomendacion" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=21;fontStyle=1;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1050" width="554" height="31" />
+        </mxCell>
+        <mxCell id="fact-line-5-0" parent="1" vertex="1" value="Docker Engine · cálculo de recomendaciones por zona" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1089" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-5-1" parent="1" vertex="1" value="Imagen OCI de MotorRecomendacion · propuesta" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1113" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-5-2" parent="1" vertex="1" value="Escucha 8103 · salida 5432 hacia PostgreSQL" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1137" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-6" parent="1" vertex="1" value="" style="strokeColor=#333333;fillColor=#F5F5F5;strokeWidth=1.3;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="1222" width="600" height="147" />
+        </mxCell>
+        <mxCell id="fact-title-6" parent="1" vertex="1" value="Contenedor de ProcesoSincronizacion" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=21;fontStyle=1;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1232" width="554" height="31" />
+        </mxCell>
+        <mxCell id="fact-line-6-0" parent="1" vertex="1" value="Docker Engine · control de la carga desde Odoo" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1271" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-6-1" parent="1" vertex="1" value="Imagen OCI de ProcesoSincronizacion · propuesta" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1295" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-6-2" parent="1" vertex="1" value="Salidas 443 y 5432 · sin puerto de escucha asignado" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1319" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-7" parent="1" vertex="1" value="" style="strokeColor=#333333;fillColor=#F5F5F5;strokeWidth=1.3;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="1404" width="600" height="147" />
+        </mxCell>
+        <mxCell id="fact-title-7" parent="1" vertex="1" value="PostgreSQL con PostGIS" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=21;fontStyle=1;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1414" width="554" height="31" />
+        </mxCell>
+        <mxCell id="fact-line-7-0" parent="1" vertex="1" value="Entorno del servidor de aplicaciones · volumen cifrado" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1453" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-7-1" parent="1" vertex="1" value="DDL de referencia v8 · migraciones a empaquetar" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1477" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-7-2" parent="1" vertex="1" value="Escucha privada 5432 para los tres microservicios" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1501" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-8" parent="1" vertex="1" value="" style="strokeColor=#333333;fillColor=#F5F5F5;strokeWidth=1.3;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="1586" width="600" height="147" />
+        </mxCell>
+        <mxCell id="fact-title-8" parent="1" vertex="1" value="SistemaGeocodificacion" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=21;fontStyle=1;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1596" width="554" height="31" />
+        </mxCell>
+        <mxCell id="fact-line-8-0" parent="1" vertex="1" value="Servicio externo · infraestructura del proveedor" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1635" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-8-1" parent="1" vertex="1" value="Canal HTTPS 443 · resuelve ubicaciones" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1659" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-8-2" parent="1" vertex="1" value="Consumidor: ApiAnalitica" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1683" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-9" parent="1" vertex="1" value="" style="strokeColor=#333333;fillColor=#F5F5F5;strokeWidth=1.3;rounded=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="1768" width="600" height="147" />
+        </mxCell>
+        <mxCell id="fact-title-9" parent="1" vertex="1" value="Odoo / ApiLojaGas" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=21;fontStyle=1;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1778" width="554" height="31" />
+        </mxCell>
+        <mxCell id="fact-line-9-0" parent="1" vertex="1" value="ERP externo · infraestructura de Loja Gas o su proveedor" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1817" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-9-1" parent="1" vertex="1" value="Canal HTTPS 443 · acceso con cuenta de solo lectura" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1841" width="554" height="26" />
+        </mxCell>
+        <mxCell id="fact-line-9-2" parent="1" vertex="1" value="Consumidor: ProcesoSincronizacion" style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3272" y="1865" width="554" height="26" />
+        </mxCell>
+        <mxCell id="facts-note-1" parent="1" vertex="1" value="PostGIS forma parte del objetivo de despliegue." style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="1962" width="600" height="26" />
+        </mxCell>
+        <mxCell id="facts-note-2" parent="1" vertex="1" value="El DDL v8 documenta la base PostgreSQL de referencia." style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="1988" width="600" height="26" />
+        </mxCell>
+        <mxCell id="facts-note-3" parent="1" vertex="1" value="Servidores externos: recursos según el proveedor." style="text;align=left;whiteSpace=nowrap;fillColor=none;strokeColor=none;fontSize=16;fontStyle=0;spacing=0;fontFamily=Arial;fontColor=#111111;html=0;">
+          <mxGeometry as="geometry" x="3255" y="2014" width="600" height="26" />
         </mxCell>
       </root>
     </mxGraphModel>
