@@ -68,9 +68,11 @@ jobs:
             "SonarQube Cloud · Análisis estático de código" "$result" \
             "$GATE_DETAIL" "[Ver ejecución](<$run_url>) · [Ver proyecto](<https://sonarcloud.io/dashboard?id=Velo-LojaGas>)")"
           payload="$(jq -n --arg content "$message" '{content: $content, allowed_mentions: {parse: []}}')"
-          if ! status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+          receipt="$(mktemp)"
+          trap 'rm -f "$receipt"' EXIT
+          if ! status="$(curl --silent --output "$receipt" --write-out '%{http_code}' \
             --proto '=https' --max-time 15 --request POST \
-            --header 'Content-Type: application/json' --data-binary "$payload" "$DISCORD_WEBHOOK_URL")"; then
+            --header 'Content-Type: application/json' --data-binary "$payload" "${DISCORD_WEBHOOK_URL}?wait=true")"; then
             echo "::warning::No se pudo conectar con Discord."
             exit 1
           fi
@@ -78,3 +80,8 @@ jobs:
             echo "::warning::Discord rechazó la notificación (HTTP $status)."
             exit 1
           fi
+          if ! jq -e --arg expected "$message" '.id and .content == $expected' "$receipt" >/dev/null; then
+            echo "::warning::No se pudo verificar el contenido del mensaje en Discord."
+            exit 1
+          fi
+          echo "::notice::Discord confirmó el mensaje de SonarQube. $result $GATE_DETAIL"
