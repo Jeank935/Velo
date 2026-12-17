@@ -144,6 +144,19 @@ Los seis roles contribuyen a una misma consulta de cobertura. La columna de docu
 <a href="https://discord.gg/hUxqeHwhD"><img src="https://img.shields.io/badge/Discord-Haznos_una_consulta-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Haznos una consulta en Discord"></a>
 
 ## Diagrama de Despliegue
-<img width="7780" height="3610" alt="LojaGas-UML-Enganches" src="https://github.com/user-attachments/assets/baf8b448-bf58-4b7d-9eb7-8a106d687e4b" />
+
+El nodo Application Server agrupa los tres microservicios de la vista de componentes. `ApiAnalitica` contiene el gateway, los servicios de consulta y el repositorio analítico. `ProcesoSincronizacion` consulta `ApiLojaGas` sobre Odoo y carga los datos. `MotorRecomendacion` consulta la base analítica para calcular recomendaciones por zona. Los tres usan `BaseDatosAnalitica` en PostgreSQL con PostGIS.
+
+En el despliegue, cada contenedor es un entorno de ejecución y su imagen Docker es un artefacto. Las líneas muestran caminos de comunicación entre entornos y los enganches circulares identifican las interfaces lógicas asociadas. La segunda pestaña conserva la vista de componentes de referencia con sus conectores de ensamblaje. [Especificación UML 2.5.1](https://www.omg.org/spec/UML/2.5.1/)
+
+![Diagrama UML de despliegue propuesto para Loja Gas](diagramas/despliegue/loja-gas.svg)
+
+[Archivo editable en draw.io](diagramas/despliegue/loja-gas.drawio)
+
+## SonarQube y Discord
+
+El [flujo de GitHub Actions](.github/workflows/sonarqube.yml) ejecuta el análisis de SonarQube y espera el resultado del Quality Gate. En `main`, envía a Discord el resultado y un enlace a la ejecución. También avisa si el análisis o la comprobación del Quality Gate falla.
+
+Para habilitar los avisos, crea un webhook en el canal de Discord del equipo y guarda su URL en **Settings → Secrets and variables → Actions** de GitHub con el nombre `DISCORD_WEBHOOK_URL`. Después puedes ejecutar el flujo de SonarQube manualmente desde `main`. El envío usa ese secreto y los fallos de Discord se registran por separado del resultado del análisis.
 
 Copyright
