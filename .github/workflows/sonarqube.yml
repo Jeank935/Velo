@@ -23,6 +23,44 @@ jobs:
           fetch-depth: 0
 
       - name: SonarQube Scan
+        id: sonar_scan
         uses: SonarSource/sonarqube-scan-action@v6
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: Notificar resultado de SonarQube en Discord
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (steps.sonar_scan.outcome == 'success' || steps.sonar_scan.outcome == 'failure') }}
+        continue-on-error: true
+        shell: bash
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SONAR_OUTCOME: ${{ steps.sonar_scan.outcome }}
+        run: |
+          if [[ -z "${DISCORD_WEBHOOK_URL:-}" ]]; then
+            echo "::notice::Configura el secreto DISCORD_WEBHOOK_URL para activar las notificaciones."
+            exit 0
+          fi
+          if [[ ! "$DISCORD_WEBHOOK_URL" =~ ^https://discord\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$ ]]; then
+            echo "::warning::El secreto debe contener una URL de webhook de Discord."
+            exit 1
+          fi
+
+          if [[ "$SONAR_OUTCOME" == success ]]; then
+            result="Análisis completado y Quality Gate aprobado."
+          else
+            result="El análisis o la comprobación del Quality Gate falló. Revisa la ejecución."
+          fi
+
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          message="$(printf '%s\n%s\n%s' "**SonarQube · $GITHUB_REPOSITORY**" "$result" "$run_url")"
+          payload="$(jq -n --arg content "$message" '{content: $content, allowed_mentions: {parse: []}}')"
+          if ! status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --proto '=https' --max-time 15 --request POST \
+            --header 'Content-Type: application/json' --data-binary "$payload" "$DISCORD_WEBHOOK_URL")"; then
+            echo "::warning::No se pudo conectar con Discord."
+            exit 1
+          fi
+          if [[ "$status" != 2[0-9][0-9] ]]; then
+            echo "::warning::Discord rechazó la notificación (HTTP $status)."
+            exit 1
+          fi
