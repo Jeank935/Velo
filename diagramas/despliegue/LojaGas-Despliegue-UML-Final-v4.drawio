@@ -8,7 +8,7 @@
         <mxCell id="v2" parent="1" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=30;fontStyle=1;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Loja Gas   /   Diagrama de despliegue UML">
           <mxGeometry as="geometry" x="40" y="18" width="3120" height="40" />
         </mxCell>
-        <mxCell id="v3" parent="1" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=18;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Vista física · Líneas continuas entre bordes de nodos UML · Líneas discontinuas para notas">
+        <mxCell id="v3" parent="1" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=18;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Vista física · Líneas continuas entre nodos UML · Flechas discontinuas de dependencia entre componentes">
           <mxGeometry as="geometry" x="41" y="64" width="3120" height="28" />
         </mxCell>
         <mxCell id="e4" parent="1" edge="1" style="edgeStyle=none;strokeColor=#191919;strokeWidth=1.65;startArrow=none;endArrow=none;rounded=0;">
@@ -591,59 +591,129 @@
         <mxCell id="v147" parent="1" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=18;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="«node» y «device» identifican nodos UML. Un «executionEnvironment» también es un nodo UML y puede estar anidado en otro.">
           <mxGeometry as="geometry" x="44" y="1982" width="3080" height="28" />
         </mxCell>
-        <mxCell id="v148" parent="1" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=18;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Los ocho «component» de ApiAnalitica se ejecutan dentro del contenedor. Sus dependencias lógicas aparecen en la pestaña 03.">
+        <mxCell id="v148" parent="1" vertex="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=18;fontStyle=0;fontFamily=Arial;fontColor=#111111;html=0;shadow=0;" value="Flecha discontinua: del componente que usa al que presta la función. Líneas discontinuas sin flecha: notas.">
           <mxGeometry as="geometry" x="44" y="2025" width="3060" height="28" />
         </mxCell>
-        <mxCell id="api-component-1" parent="v54" vertex="1" value="«component»&#10;APIGateway&#10;JWT, RBAC territorial y auditoría" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=8;html=0;">
-          <mxGeometry as="geometry" x="15" y="181" width="243" height="77" />
+        <mxCell id="api-component-1" parent="v54" vertex="1" value="«component»&#10;APIGateway&#10;JWT, RBAC territorial y auditoría" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=0;html=0;">
+          <mxGeometry as="geometry" x="15" y="178" width="495" height="56" />
         </mxCell>
         <mxCell id="api-component-1-symbol" parent="api-component-1" vertex="1" value="" style="shape=module;jettyWidth=4;jettyHeight=2;fillColor=#FFFFFF;strokeColor=#303030;">
-          <mxGeometry as="geometry" x="219" y="6" width="16" height="12" />
+          <mxGeometry as="geometry" x="471" y="6" width="16" height="12" />
         </mxCell>
-        <mxCell id="api-component-2" parent="v54" vertex="1" value="«component»&#10;ServicioGeocodificacion&#10;Resuelve direcciones y ubicaciones" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=8;html=0;">
-          <mxGeometry as="geometry" x="267" y="181" width="243" height="77" />
+        <mxCell id="api-component-2" parent="v54" vertex="1" value="«component»&#10;ServicioGeocodificacion&#10;Resuelve direcciones" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=0;html=0;">
+          <mxGeometry as="geometry" x="38" y="257" width="208" height="55" />
         </mxCell>
         <mxCell id="api-component-2-symbol" parent="api-component-2" vertex="1" value="" style="shape=module;jettyWidth=4;jettyHeight=2;fillColor=#FFFFFF;strokeColor=#303030;">
-          <mxGeometry as="geometry" x="219" y="6" width="16" height="12" />
+          <mxGeometry as="geometry" x="184" y="6" width="16" height="12" />
         </mxCell>
-        <mxCell id="api-component-3" parent="v54" vertex="1" value="«component»&#10;ServicioRecomendaciones&#10;Solicita recomendaciones al motor" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=8;html=0;">
-          <mxGeometry as="geometry" x="15" y="268" width="243" height="77" />
+        <mxCell id="api-component-3" parent="v54" vertex="1" value="«component»&#10;ServicioRecomendaciones&#10;Solicita recomendaciones" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=0;html=0;">
+          <mxGeometry as="geometry" x="278" y="257" width="208" height="55" />
         </mxCell>
         <mxCell id="api-component-3-symbol" parent="api-component-3" vertex="1" value="" style="shape=module;jettyWidth=4;jettyHeight=2;fillColor=#FFFFFF;strokeColor=#303030;">
-          <mxGeometry as="geometry" x="219" y="6" width="16" height="12" />
+          <mxGeometry as="geometry" x="184" y="6" width="16" height="12" />
         </mxCell>
-        <mxCell id="api-component-4" parent="v54" vertex="1" value="«component»&#10;ServicioDistribuidores&#10;Consulta datos de distribuidores" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=8;html=0;">
-          <mxGeometry as="geometry" x="267" y="268" width="243" height="77" />
+        <mxCell id="api-component-4" parent="v54" vertex="1" value="«component»&#10;ServicioDistribuidores&#10;Consulta datos de distribuidores" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=0;html=0;">
+          <mxGeometry as="geometry" x="38" y="326" width="208" height="55" />
         </mxCell>
         <mxCell id="api-component-4-symbol" parent="api-component-4" vertex="1" value="" style="shape=module;jettyWidth=4;jettyHeight=2;fillColor=#FFFFFF;strokeColor=#303030;">
-          <mxGeometry as="geometry" x="219" y="6" width="16" height="12" />
+          <mxGeometry as="geometry" x="184" y="6" width="16" height="12" />
         </mxCell>
-        <mxCell id="api-component-5" parent="v54" vertex="1" value="«component»&#10;ServicioRendimientoZonas&#10;Calcula indicadores por zona" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=8;html=0;">
-          <mxGeometry as="geometry" x="15" y="355" width="243" height="77" />
+        <mxCell id="api-component-5" parent="v54" vertex="1" value="«component»&#10;ServicioRendimientoZonas&#10;Calcula indicadores por zona" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=0;html=0;">
+          <mxGeometry as="geometry" x="278" y="326" width="208" height="55" />
         </mxCell>
         <mxCell id="api-component-5-symbol" parent="api-component-5" vertex="1" value="" style="shape=module;jettyWidth=4;jettyHeight=2;fillColor=#FFFFFF;strokeColor=#303030;">
-          <mxGeometry as="geometry" x="219" y="6" width="16" height="12" />
+          <mxGeometry as="geometry" x="184" y="6" width="16" height="12" />
         </mxCell>
-        <mxCell id="api-component-6" parent="v54" vertex="1" value="«component»&#10;ServicioTerritorial&#10;Consulta límites y asignación de zonas" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=8;html=0;">
-          <mxGeometry as="geometry" x="267" y="355" width="243" height="77" />
+        <mxCell id="api-component-6" parent="v54" vertex="1" value="«component»&#10;ServicioTerritorial&#10;Consulta límites y zonas" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=0;html=0;">
+          <mxGeometry as="geometry" x="38" y="395" width="208" height="55" />
         </mxCell>
         <mxCell id="api-component-6-symbol" parent="api-component-6" vertex="1" value="" style="shape=module;jettyWidth=4;jettyHeight=2;fillColor=#FFFFFF;strokeColor=#303030;">
-          <mxGeometry as="geometry" x="219" y="6" width="16" height="12" />
+          <mxGeometry as="geometry" x="184" y="6" width="16" height="12" />
         </mxCell>
-        <mxCell id="api-component-7" parent="v54" vertex="1" value="«component»&#10;ServicioExportacion&#10;Genera CSV según permisos" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=8;html=0;">
-          <mxGeometry as="geometry" x="15" y="442" width="243" height="77" />
+        <mxCell id="api-component-7" parent="v54" vertex="1" value="«component»&#10;ServicioExportacion&#10;Genera CSV según permisos" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=0;html=0;">
+          <mxGeometry as="geometry" x="278" y="395" width="208" height="55" />
         </mxCell>
         <mxCell id="api-component-7-symbol" parent="api-component-7" vertex="1" value="" style="shape=module;jettyWidth=4;jettyHeight=2;fillColor=#FFFFFF;strokeColor=#303030;">
-          <mxGeometry as="geometry" x="219" y="6" width="16" height="12" />
+          <mxGeometry as="geometry" x="184" y="6" width="16" height="12" />
         </mxCell>
-        <mxCell id="api-component-8" parent="v54" vertex="1" value="«component»&#10;RepositorioAnalitico&#10;Consulta PostgreSQL con PostGIS" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=8;html=0;">
-          <mxGeometry as="geometry" x="267" y="442" width="243" height="77" />
+        <mxCell id="api-component-8" parent="v54" vertex="1" value="«component»&#10;RepositorioAnalitico · Consultas a PostgreSQL con PostGIS" style="rounded=0;fillColor=#FFFFFF;strokeColor=#303030;fontFamily=Arial;fontSize=14;fontColor=#111111;align=center;verticalAlign=middle;spacingTop=0;html=0;">
+          <mxGeometry as="geometry" x="15" y="476" width="495" height="49" />
         </mxCell>
         <mxCell id="api-component-8-symbol" parent="api-component-8" vertex="1" value="" style="shape=module;jettyWidth=4;jettyHeight=2;fillColor=#FFFFFF;strokeColor=#303030;">
-          <mxGeometry as="geometry" x="219" y="6" width="16" height="12" />
+          <mxGeometry as="geometry" x="471" y="6" width="16" height="12" />
         </mxCell>
         <mxCell id="geo-node-kind" parent="v86" vertex="1" value="«node»" style="text;html=0;fontFamily=Arial;fontSize=15;align=left;verticalAlign=middle;">
           <mxGeometry as="geometry" x="16" y="4" width="250" height="24" />
+        </mxCell>
+        <mxCell id="api-dep-gw-2" parent="v54" edge="1" source="api-component-1" target="api-component-2" style="edgeStyle=none;rounded=0;dashed=1;dashPattern=4 3;strokeColor=#191919;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=5;exitX=0.03434343434343434;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="32" y="284.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="api-dep-gw-4" parent="v54" edge="1" source="api-component-1" target="api-component-4" style="edgeStyle=none;rounded=0;dashed=1;dashPattern=4 3;strokeColor=#191919;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=5;exitX=0.020202020202020204;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="25" y="353.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="api-dep-gw-6" parent="v54" edge="1" source="api-component-1" target="api-component-6" style="edgeStyle=none;rounded=0;dashed=1;dashPattern=4 3;strokeColor=#191919;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=5;exitX=0.006060606060606061;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="18" y="422.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="api-dep-gw-3" parent="v54" edge="1" source="api-component-1" target="api-component-3" style="edgeStyle=none;rounded=0;dashed=1;dashPattern=4 3;strokeColor=#191919;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=5;exitX=0.9656565656565657;exitY=1;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="493" y="284.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="api-dep-gw-5" parent="v54" edge="1" source="api-component-1" target="api-component-5" style="edgeStyle=none;rounded=0;dashed=1;dashPattern=4 3;strokeColor=#191919;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=5;exitX=0.9797979797979798;exitY=1;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="500" y="353.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="api-dep-gw-7" parent="v54" edge="1" source="api-component-1" target="api-component-7" style="edgeStyle=none;rounded=0;dashed=1;dashPattern=4 3;strokeColor=#191919;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=5;exitX=0.9939393939393939;exitY=1;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="507" y="422.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="api-dep-repo-4" parent="v54" edge="1" source="api-component-4" target="api-component-8" style="edgeStyle=none;rounded=0;dashed=1;dashPattern=4 3;strokeColor=#191919;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=5;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0.494949494949495;entryY=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="260" y="353.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="api-dep-repo-6" parent="v54" edge="1" source="api-component-6" target="api-component-8" style="edgeStyle=none;rounded=0;dashed=1;dashPattern=4 3;strokeColor=#191919;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=5;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0.47878787878787876;entryY=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="252" y="422.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="api-dep-repo-5" parent="v54" edge="1" source="api-component-5" target="api-component-8" style="edgeStyle=none;rounded=0;dashed=1;dashPattern=4 3;strokeColor=#191919;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=5;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0.5070707070707071;entryY=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="266" y="353.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="api-dep-repo-7" parent="v54" edge="1" source="api-component-7" target="api-component-8" style="edgeStyle=none;rounded=0;dashed=1;dashPattern=4 3;strokeColor=#191919;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=5;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0.5232323232323233;entryY=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="274" y="422.5" />
+            </Array>
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
