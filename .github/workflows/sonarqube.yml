@@ -28,6 +28,14 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
+      - name: Consultar el Quality Gate de esta ejecución
+        id: gate
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (steps.sonar_scan.outcome == 'success' || steps.sonar_scan.outcome == 'failure') }}
+        continue-on-error: true
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: python3 .github/scripts/sonar_summary.py >> "$GITHUB_OUTPUT"
+
       - name: Notificar resultado de SonarQube en Discord
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (steps.sonar_scan.outcome == 'success' || steps.sonar_scan.outcome == 'failure') }}
         continue-on-error: true
@@ -35,6 +43,8 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SONAR_OUTCOME: ${{ steps.sonar_scan.outcome }}
+          GATE_STATUS: ${{ steps.gate.outputs.status }}
+          GATE_DETAIL: ${{ steps.gate.outputs.detail }}
         run: |
           if [[ -z "${DISCORD_WEBHOOK_URL:-}" ]]; then
             echo "::notice::Configura el secreto DISCORD_WEBHOOK_URL para activar las notificaciones."
@@ -46,13 +56,17 @@ jobs:
           fi
 
           if [[ "$SONAR_OUTCOME" == success ]]; then
-            result="Análisis completado y Quality Gate aprobado."
+            result="🟢 Quality Gate aprobado"
+          elif [[ "$GATE_STATUS" == ERROR ]]; then
+            result="🔴 Quality Gate rechazado"
           else
-            result="El análisis o la comprobación del Quality Gate falló. Revisa la ejecución."
+            result="⚠️ Falló el análisis o la espera del resultado. Revisa el registro."
           fi
 
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          message="$(printf '%s\n%s\n%s' "**SonarQube · $GITHUB_REPOSITORY**" "$result" "$run_url")"
+          message="$(printf '%s\n' "**$GITHUB_REPOSITORY · $GITHUB_REF_NAME · ${GITHUB_SHA:0:7}**" \
+            "SonarQube Cloud · Análisis estático de código" "$result" \
+            "$GATE_DETAIL" "[Ver ejecución](<$run_url>) · [Ver proyecto](<https://sonarcloud.io/dashboard?id=Velo-LojaGas>)")"
           payload="$(jq -n --arg content "$message" '{content: $content, allowed_mentions: {parse: []}}')"
           if ! status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
             --proto '=https' --max-time 15 --request POST \
