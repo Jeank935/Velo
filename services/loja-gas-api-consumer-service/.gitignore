@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+
+# Skills de agentes que instala el CLI de Nest (se reinstalan con `npx @nestjs/skills add`)
+.agents/
+.claude/

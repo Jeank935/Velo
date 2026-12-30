@@ -1,6 +1,7 @@
-# Entorno local: PostgreSQL + PostGIS con el modelo propuesto y ApiAnalitica.
+# Entorno local: PostgreSQL + PostGIS con el modelo propuesto, ApiAnalitica y ProcesoSincronizacion.
 #   docker compose up -d db          solo la base (para `npm run start:dev`)
-#   docker compose up -d --build     base y API en contenedores
+#   docker compose up -d --build     base, API y sincronización programada
+#   docker compose run --rm sincronizacion node dist/main.js --una-vez   carga inmediata desde Odoo
 # Los scripts de db/ se ejecutan solo la primera vez, con el volumen vacío.
 services:
   db:
@@ -28,6 +29,19 @@ services:
       DATABASE_URL: postgres://lojagas:lojagas_dev@db:5432/analitica
     ports:
       - "8082:8082"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  sincronizacion:
+    build: ../loja-gas-api-consumer-service
+    env_file: ../loja-gas-api-consumer-service/.env
+    environment:
+      DATABASE_URL: postgres://lojagas:lojagas_dev@db:5432/analitica
+      DATOS_KML_DIR: /datos-kml
+    volumes:
+      # Archivos de competencia y plantas, fuera del repositorio
+      - ../../API_LOJAGAS:/datos-kml:ro
     depends_on:
       db:
         condition: service_healthy

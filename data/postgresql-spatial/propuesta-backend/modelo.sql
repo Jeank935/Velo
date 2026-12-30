@@ -164,7 +164,8 @@ CREATE TABLE operacion.incidencia_calidad (
     entidad_id        text NOT NULL,
     tipo              text NOT NULL CHECK (tipo IN (
                           'sin_coordenadas', 'coordenada_fuera_de_rango', 'signo_invertido',
-                          'fuera_de_region', 'empresa_sin_vincular', 'duplicado', 'error_fuente')),
+                          'fuera_de_region', 'empresa_sin_vincular', 'duplicado', 'error_fuente',
+                          'cupo_inconsistente')),
     detalle           jsonb,                    -- valores originales para revisión
     estado            text NOT NULL DEFAULT 'pendiente'
                       CHECK (estado IN ('pendiente', 'corregida', 'revisada', 'descartada')),
