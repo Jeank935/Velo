@@ -1,0 +1,36 @@
+# Entorno local: PostgreSQL + PostGIS con el modelo propuesto y ApiAnalitica.
+#   docker compose up -d db          solo la base (para `npm run start:dev`)
+#   docker compose up -d --build     base y API en contenedores
+# Los scripts de db/ se ejecutan solo la primera vez, con el volumen vacío.
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: analitica
+      POSTGRES_USER: lojagas
+      POSTGRES_PASSWORD: lojagas_dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - datos:/var/lib/postgresql/data
+      - ../../data/postgresql-spatial/propuesta-backend/modelo.sql:/docker-entrypoint-initdb.d/01-modelo.sql:ro
+      - ./db/02-provincias.sql:/docker-entrypoint-initdb.d/02-provincias.sql:ro
+      - ./db/03-usuarios-desarrollo.sql:/docker-entrypoint-initdb.d/03-usuarios-desarrollo.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lojagas -d analitica"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://lojagas:lojagas_dev@db:5432/analitica
+    ports:
+      - "8082:8082"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  datos:

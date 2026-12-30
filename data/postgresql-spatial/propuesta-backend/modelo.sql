@@ -98,12 +98,14 @@ CREATE TABLE comercial.bodega (
     bloqueada            boolean NOT NULL DEFAULT false,
     geom                 geometry(Point, 4326),               -- NULL si no tiene coordenadas válidas
     geom_origen          text CHECK (geom_origen IN ('fuente', 'corregida', 'geocodificada', 'manual')),
-    parroquia_codigo_dpa char(6) REFERENCES territorio.parroquia,  -- asignada con ST_Contains
+    provincia_codigo_dpa char(2) REFERENCES territorio.provincia,  -- asignadas con ST_Contains
     canton_codigo_dpa    char(4) REFERENCES territorio.canton,
+    parroquia_codigo_dpa char(6) REFERENCES territorio.parroquia,
     actualizado_en       timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE INDEX ON comercial.bodega USING gist (geom);
+CREATE INDEX ON comercial.bodega (provincia_codigo_dpa);
 CREATE INDEX ON comercial.bodega (canton_codigo_dpa);
 CREATE INDEX ON comercial.bodega (distribuidor_id);
 
@@ -255,12 +257,12 @@ INSERT INTO acceso.rol (codigo, nombre) VALUES
     ('operador', 'Operaciones'),
     ('admin',    'Administración');
 
--- Matriz de acceso del prototipo v6.
+-- Matriz de acceso del prototipo v7.
 INSERT INTO acceso.rol_modulo (rol_codigo, modulo) VALUES
     ('invitado','home'),('invitado','m1'),('invitado','m2'),
     ('gerente','home'),('gerente','m1'),('gerente','m2'),('gerente','m3'),('gerente','m5'),('gerente','m6'),
     ('jefe','home'),('jefe','m1'),('jefe','m2'),('jefe','m3'),('jefe','m5'),('jefe','m6'),
-    ('analista','home'),('analista','m1'),('analista','m2'),('analista','m3'),('analista','m5'),('analista','m6'),
+    ('analista','home'),('analista','m1'),('analista','m2'),('analista','m3'),('analista','m4'),('analista','m5'),('analista','m6'),
     ('operador','home'),('operador','m1'),('operador','m2'),('operador','m3'),('operador','m4'),('operador','m6'),
     ('admin','home'),('admin','m1'),('admin','m2'),('admin','m3'),('admin','m4'),('admin','m5'),('admin','m6');
 
