@@ -1,28 +1,24 @@
 import { Policy } from '@nestjs/authorization';
-import { AccesoRepository } from './acceso.repository.js';
 import type { Modulo, Usuario } from './usuario.js';
 
 /**
- * Permisos por módulo del dashboard (acceso.rol_modulo). Un invitado (sin
- * token) tiene los módulos del rol 'invitado'.
+ * Permisos por módulo del dashboard (acceso.rol_modulo). Sin token no hay
+ * módulos: toda ruta de módulo responde 401.
  */
 @Policy()
 export class AccesoPolicy {
-  constructor(private readonly acceso: AccesoRepository) {}
-
-  async verModulo(usuario: Usuario | null, modulo: Modulo) {
-    const modulos = usuario ? usuario.modulos : await this.acceso.modulosDeRol('invitado');
-    return modulos.includes(modulo);
+  verModulo(usuario: Usuario | null, modulo: Modulo) {
+    return usuario?.modulos.includes(modulo) ?? false;
   }
 
-  /** Acciones que modifican datos: importar, geocodificar. */
+  /** Acciones del Administrador del sistema: geocodificar y gestionar usuarios. */
   administrar(usuario: Usuario | null) {
     return usuario?.rol === 'admin';
   }
 
-  /** Revisar incidencias de calidad (M4). */
+  /** Revisar incidencias de calidad (CU-1.3). */
   revisarCalidad(usuario: Usuario | null) {
-    return usuario?.rol === 'admin' || usuario?.rol === 'operador' || usuario?.rol === 'analista';
+    return usuario?.rol === 'admin';
   }
 
   /** Exportar datos requiere sesión. */

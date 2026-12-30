@@ -184,7 +184,7 @@ El estado del trabajo y las direcciones que siguen sin ubicar se consultan en `/
 
 ## API
 
-Las rutas llevan el prefijo `/api/v1` y todas las consultas aceptan los filtros comunes `provincia`, `canton`, `zona`, `producto`, `distribuidor`, `periodo` y `tipoCliente`. Cada respuesta se limita al territorio del rol del usuario: Analista Comercial, Jefe Comercial, Gerente General o Administrador.
+Las rutas llevan el prefijo `/api/v1` y todas las consultas aceptan los filtros comunes `provincia`, `canton`, `zona`, `producto`, `distribuidor`, `periodo` y `tipoCliente`. Hay tres tipos de cuenta, según los actores de la Vista de Escenarios: Analista BI y Jefe de Distribución consultan la información comercial y territorial, y el Administrador del sistema gestiona la integración, la calidad de los datos y los usuarios. Las respuestas del Jefe de Distribución se limitan a su territorio asignado.
 
 | Componente de ApiAnalitica | Base | Rutas principales |
 |---|---|---|

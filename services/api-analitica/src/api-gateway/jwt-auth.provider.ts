@@ -26,7 +26,11 @@ export class JwtAuth extends JwtBearerProvider<Usuario> {
     registry.registerProvider(this);
   }
 
-  protected validate(claims: JwtClaims) {
-    return claims.sub ? this.acceso.buscarPorSub(claims.sub) : null;
+  protected async validate(claims: JwtClaims) {
+    if (!claims.sub) return null;
+    const usuario = await this.acceso.buscarPorSub(claims.sub);
+    if (usuario || typeof claims.email !== 'string') return usuario;
+    await this.acceso.vincularPorCorreo(claims.sub, claims.email);
+    return this.acceso.buscarPorSub(claims.sub);
   }
 }

@@ -30,6 +30,22 @@ export class RepositorioAnalitico implements OnModuleDestroy {
     return filas[0] ?? null;
   }
 
+  /** Ejecuta varias consultas en una transacción: todas se confirman o ninguna. */
+  async transaccion<T>(trabajo: (consultar: <F extends pg.QueryResultRow>(sql: string, parametros?: unknown[]) => Promise<F[]>) => Promise<T>): Promise<T> {
+    const cliente = await this.pool.connect();
+    try {
+      await cliente.query('BEGIN');
+      const resultado = await trabajo(async (sql, parametros = []) => (await cliente.query(sql, parametros)).rows);
+      await cliente.query('COMMIT');
+      return resultado;
+    } catch (error) {
+      await cliente.query('ROLLBACK');
+      throw error;
+    } finally {
+      cliente.release();
+    }
+  }
+
   async onModuleDestroy() {
     await this.pool.end();
   }

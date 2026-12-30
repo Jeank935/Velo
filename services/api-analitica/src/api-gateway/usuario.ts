@@ -1,7 +1,8 @@
 export const MODULOS = ['home', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6'] as const;
 export type Modulo = (typeof MODULOS)[number];
 
-export type CodigoRol = 'invitado' | 'gerente' | 'jefe' | 'analista' | 'operador' | 'admin';
+export const ROLES = ['analista', 'jefe', 'admin'] as const;
+export type CodigoRol = (typeof ROLES)[number];
 
 /** Usuario autenticado, cargado de acceso.usuario en cada petición. */
 export interface Usuario {

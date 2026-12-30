@@ -36,7 +36,7 @@ export class TerritorialController {
   }
 
   @Get('data-quality/unlocated')
-  @RutaDeModulo('m2')
+  @RutaDeModulo('m4')
   @ApiOkResponse({ description: 'Bodegas Lojagas sin coordenadas o con coordenadas fuera de Loja y Zamora Chinchipe.' })
   excepciones(@CurrentUser() usuario: Usuario | null) {
     return this.territorial.excepcionesGeograficas(usuario);

@@ -6,7 +6,7 @@ const sub = process.argv[2];
 const { AUTH_DEV_SECRET, AUTH_ISSUER, AUTH_AUDIENCE } = process.env;
 
 if (!sub) {
-  console.error('Uso: npm run token -- <sub>   (dev-gerente, dev-jefe, dev-analista, dev-operador, dev-admin)');
+  console.error('Uso: npm run token -- <sub>   (dev-analista, dev-jefe, dev-admin)');
   process.exit(1);
 }
 if (!AUTH_DEV_SECRET || !AUTH_ISSUER || !AUTH_AUDIENCE) {

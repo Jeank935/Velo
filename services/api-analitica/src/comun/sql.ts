@@ -16,7 +16,7 @@ export class Parametros {
 /**
  * Condición del territorio visible para el usuario sobre una tabla con
  * `provincia_codigo_dpa` y `canton_codigo_dpa` (normalmente comercial.bodega).
- * Sin restricciones asignadas, o para un invitado, no limita nada.
+ * Sin territorio asignado (o sin usuario) no limita nada.
  */
 export function condicionTerritorio(alias: string, usuario: Usuario | null, params: Parametros): string {
   if (!usuario || (usuario.provincias.length === 0 && usuario.cantones.length === 0)) return 'true';

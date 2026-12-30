@@ -204,7 +204,7 @@ CREATE TABLE operacion.geocodificacion_cache (
 -- =====================================================================
 
 CREATE TABLE acceso.rol (
-    codigo  text PRIMARY KEY,                  -- invitado, gerente, jefe, analista, operador, admin
+    codigo  text PRIMARY KEY,                  -- analista, jefe, admin
     nombre  text NOT NULL
 );
 
@@ -216,7 +216,7 @@ CREATE TABLE acceso.rol_modulo (
 
 CREATE TABLE acceso.usuario (
     id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    sub_identidad  text NOT NULL UNIQUE,       -- "sub" del JWT
+    sub_identidad  text UNIQUE,                -- "sub" del JWT; se vincula en el primer inicio de sesión por correo
     correo         text NOT NULL UNIQUE,
     nombre         text NOT NULL,
     rol_codigo     text NOT NULL REFERENCES acceso.rol,
@@ -250,21 +250,17 @@ ALTER TABLE operacion.geocodificacion_trabajo
     ADD FOREIGN KEY (creado_por) REFERENCES acceso.usuario;
 
 INSERT INTO acceso.rol (codigo, nombre) VALUES
-    ('invitado', 'Invitado'),
-    ('gerente',  'Gerencia General'),
-    ('jefe',     'Jefatura Comercial'),
-    ('analista', 'Analista Comercial'),
-    ('operador', 'Operaciones'),
-    ('admin',    'Administración');
+    ('analista', 'Analista BI'),
+    ('jefe',     'Jefe de Distribución'),
+    ('admin',    'Administrador del sistema');
 
--- Matriz de acceso del prototipo v7.
+-- Vistas por actor (wiki, Vista de Escenarios). home: inicio; m1: inteligencia territorial (CU-4);
+-- m2: analítica geoespacial (CU-3); m3: información comercial (CU-2); m4: integración y calidad (CU-1);
+-- m5: toma de decisiones (CU-5); m6: usuarios y perfiles (CU-6.3).
 INSERT INTO acceso.rol_modulo (rol_codigo, modulo) VALUES
-    ('invitado','home'),('invitado','m1'),('invitado','m2'),
-    ('gerente','home'),('gerente','m1'),('gerente','m2'),('gerente','m3'),('gerente','m5'),('gerente','m6'),
-    ('jefe','home'),('jefe','m1'),('jefe','m2'),('jefe','m3'),('jefe','m5'),('jefe','m6'),
-    ('analista','home'),('analista','m1'),('analista','m2'),('analista','m3'),('analista','m4'),('analista','m5'),('analista','m6'),
-    ('operador','home'),('operador','m1'),('operador','m2'),('operador','m3'),('operador','m4'),('operador','m6'),
-    ('admin','home'),('admin','m1'),('admin','m2'),('admin','m3'),('admin','m4'),('admin','m5'),('admin','m6');
+    ('analista','home'),('analista','m1'),('analista','m2'),('analista','m3'),('analista','m5'),
+    ('jefe','home'),('jefe','m1'),('jefe','m2'),('jefe','m3'),('jefe','m5'),
+    ('admin','home'),('admin','m4'),('admin','m6');
 
 -- =====================================================================
 -- ANALÍTICA

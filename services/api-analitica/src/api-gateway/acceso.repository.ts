@@ -21,12 +21,16 @@ export class AccesoRepository {
     );
   }
 
-  async modulosDeRol(rol: CodigoRol): Promise<Modulo[]> {
-    const filas = await this.db.consultar<{ modulo: Modulo }>(
-      'SELECT modulo FROM acceso.rol_modulo WHERE rol_codigo = $1 ORDER BY modulo',
-      [rol],
+  /**
+   * Primer inicio de sesión de un usuario que el Administrador registró por correo:
+   * guarda el "sub" del proveedor de identidad. Solo vincula cuentas aún sin sub.
+   */
+  async vincularPorCorreo(sub: string, correo: string): Promise<void> {
+    await this.db.consultar(
+      `UPDATE acceso.usuario SET sub_identidad = $1
+       WHERE lower(correo) = lower($2) AND sub_identidad IS NULL AND activo`,
+      [sub, correo],
     );
-    return filas.map((f) => f.modulo);
   }
 
   matrizDeRoles() {
@@ -35,7 +39,7 @@ export class AccesoRepository {
               coalesce(array_agg(rm.modulo ORDER BY rm.modulo) FILTER (WHERE rm.modulo IS NOT NULL), '{}') AS modulos
        FROM acceso.rol r LEFT JOIN acceso.rol_modulo rm ON rm.rol_codigo = r.codigo
        GROUP BY r.codigo, r.nombre
-       ORDER BY array_position(ARRAY['invitado','gerente','jefe','analista','operador','admin'], r.codigo)`,
+       ORDER BY array_position(ARRAY['analista','jefe','admin'], r.codigo)`,
     );
   }
 
