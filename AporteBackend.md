@@ -1,6 +1,6 @@
 # Back-end del Sistema de Analítica Geográfica Comercial y Operativa
 
-El proyecto es un dashboard informativo con datos geográficos para una empresa de venta de gas licuado, que toma sus datos de Odoo ERP. Este documento resume el diseño del back-end, la parte del sistema que recibe las consultas del dashboard, prepara la información y la entrega de forma segura. El prototipo actual del repositorio está hecho en Velo y esta estructura corresponde a la arquitectura prevista, representada en el diagrama de despliegue UML.
+El proyecto es un dashboard informativo con datos geográficos para una empresa de venta de gas licuado, que toma sus datos de Odoo ERP. Este documento resume el diseño del back-end, la parte del sistema que recibe las consultas del dashboard, prepara la información y la entrega de forma segura. El repositorio contiene un prototipo HTML del front-end y esta estructura corresponde a la arquitectura prevista, representada en el diagrama de despliegue UML.
 
 ## Responsabilidades del rol
 
@@ -19,6 +19,7 @@ El proyecto es un dashboard informativo con datos geográficos para una empresa 
 | Contenedores | Docker | Cada microservicio va en su propio contenedor y funciona igual en cualquier computador, servidor propio o nube. |
 | Base de datos | PostgreSQL con PostGIS | Un solo motor con la base `BaseDatosAnalitica` y soporte para consultas de mapas. |
 | Tareas largas | ProcesoSincronizacion en segundo plano | Las actualizaciones con Odoo se hacen aparte para que el usuario no espere y Odoo no se vea afectado. |
+| Identidad | JWT emitido por el proveedor de identidad | El proveedor de identidad que define el rol de seguridad autentica al usuario y emite el JWT con su rol y su zona. El APIGateway no emite tokens, solo verifica su firma y su vigencia. |
 | Seguridad | Tokens JWT, TLS 1.3 y AES-256 | El APIGateway rechaza los accesos inválidos y revisa el rol y la zona del usuario. Las conexiones y los respaldos van cifrados. |
 
 ## Arquitectura
@@ -50,6 +51,7 @@ flowchart TD
     gw --> terr
     gw --> exp
     gw --> geo
+    geo --> repo
     dist --> repo
     rend --> repo
     terr --> repo
@@ -66,7 +68,7 @@ flowchart TD
 
 | Microservicio | Qué hace | Depende de |
 |---|---|---|
-| ApiAnalitica | Atiende las consultas del dashboard y controla el acceso | Base de datos, MotorRecomendacion y geocodificador externo |
+| ApiAnalitica | Atiende las consultas del dashboard y controla el acceso | Base de datos, MotorRecomendacion, geocodificador externo y JWT del proveedor de identidad |
 | MotorRecomendacion | Genera recomendaciones por zona con IA | Base de datos |
 | ProcesoSincronizacion | Extrae, valida y carga los datos de Odoo | Odoo y base de datos |
 
@@ -82,7 +84,7 @@ Los ocho componentes son módulos de la misma imagen Docker.
 | ServicioRendimientoZonas | Ventas, clientes, indicadores por zona y tablero ejecutivo | CU-3.1 a 3.3, parte de ventas y clientes. CU-5.1 a 5.3, parte de indicadores. CU-6.2 | RepositorioAnalitico |
 | ServicioRecomendaciones | Zonas de expansión, prioridades y recomendaciones | CU-5.1 a 5.3, parte de expansión | MotorRecomendacion |
 | ServicioExportacion | Exportación de los resultados consultados | Transversal a las consultas | RepositorioAnalitico |
-| ServicioGeocodificacion | Ubicación de direcciones | CU-4.1 a 4.3, parte de ubicación | SistemaGeocodificacion externo |
+| ServicioGeocodificacion | Ubicación de las direcciones marcadas sin coordenadas y registro del resultado | CU-4.1 a 4.3, parte de ubicación | SistemaGeocodificacion externo y RepositorioAnalitico |
 | RepositorioAnalitico | Consultas parametrizadas y acceso SQL y PostGIS | Soporte interno | Base de datos |
 
 ### Etapas de ProcesoSincronizacion
@@ -90,7 +92,7 @@ Los ocho componentes son módulos de la misma imagen Docker.
 | Etapa | Qué hace | Casos de uso |
 |---|---|---|
 | Extracción | Lee los datos de Odoo mediante ApiLojaGas, con acceso de solo lectura | CU-4.1 a 4.3, parte de datos de Odoo |
-| Validación | Aplica las reglas de calidad y de esquema | CU-4.1 a 4.3, parte de calidad de datos |
+| Validación | Aplica las reglas de calidad y de esquema y marca las direcciones sin coordenadas para ServicioGeocodificacion | CU-4.1 a 4.3, parte de calidad de datos |
 | Carga | Escribe los datos validados en la base de datos | CU-4.1 a 4.3, parte de datos de Odoo |
 
 Solo ProcesoSincronizacion consulta Odoo, solo ServicioGeocodificacion consulta el geocodificador externo y solo ServicioRecomendaciones usa MotorRecomendacion. Todo el tráfico de los usuarios entra por el proxy Nginx y toda petición a la API pasa por el APIGateway.
@@ -158,16 +160,27 @@ sequenceDiagram
 
 **Ubicación de direcciones**
 
+Después de cada sincronización, el Administrador crea un trabajo de geocodificación para las direcciones que la etapa de Validación marcó sin coordenadas.
+
 ```mermaid
 sequenceDiagram
     participant GW as APIGateway
     participant SG as ServicioGeocodificacion
+    participant RA as RepositorioAnalitico
     participant GE as SistemaGeocodificacion
-    GW->>SG: Solicita ubicar direcciones
+    participant DB as PostgreSQL
+    GW->>SG: Crea un trabajo de geocodificación y recibe 202 con jobId
+    SG->>RA: Solicita las direcciones marcadas sin coordenadas
+    RA->>DB: Consulta las direcciones pendientes
+    DB-->>RA: Direcciones pendientes
+    RA-->>SG: Direcciones pendientes
     SG->>GE: Envía máximo 1 petición por segundo y usa caché
     GE-->>SG: Coordenadas o sin resultado
-    SG-->>GW: Coordenadas y direcciones sin ubicar
+    SG->>RA: Guarda las coordenadas y marca las direcciones sin ubicar
+    RA->>DB: Actualiza las ubicaciones
 ```
+
+El estado del trabajo y las direcciones que siguen sin ubicar se consultan en `/geocoding/jobs/{jobId}` y `/territorial/data-quality/unlocated`.
 
 ## API
 
@@ -181,8 +194,10 @@ Las rutas llevan el prefijo `/api/v1` y todas las consultas aceptan los filtros 
 | ServicioRendimientoZonas | `/performance` | `sales`, `sales/ranking`, `customers`, `customers/consumption`, `indicators`, `indicators/compare`, `dashboard/executive` |
 | ServicioRecomendaciones | `/recommendations` | `/`, `expansion/zones`, `expansion/priorities`, `positioning` |
 | ServicioExportacion | `/export` | `reports` |
-| ServicioGeocodificacion | `/geocoding` | `jobs` |
+| ServicioGeocodificacion | `/geocoding` | `jobs`, `jobs/{jobId}` |
 | APIGateway | `/access` | `profiles`, `profiles/{id}/scope`, `me` |
+
+Las rutas `competitors/import`, `boundaries/import` y `/geocoding/jobs` modifican datos, por lo que el APIGateway solo las permite al rol Administrador. Las demás rutas son de consulta.
 
 ProcesoSincronizacion no expone rutas a los usuarios. Su programación y la conexión con Odoo se configuran con variables de entorno.
 
@@ -213,12 +228,14 @@ lojagas-backend/
 │   ├── auth/        guards de rol y zona
 │   ├── common/      filtros, paginación, errores y logs
 │   ├── geo/         utilidades PostGIS y GeoJSON
-│   ├── database/    conexión y migraciones
+│   ├── database/    conexión a la base de datos
 │   └── contracts/   DTO compartidos
 ├── api-specs/       OpenAPI de ApiAnalitica
 ├── deploy/          Dockerfiles, docker-compose y nginx.conf
 └── test/            pruebas e2e
 ```
+
+Los esquemas, las migraciones y los índices espaciales de `BaseDatosAnalitica` los mantiene el rol de base de datos en `data/postgresql-spatial/`. El back-end solo consume esas estructuras.
 
 ## Despliegue
 
