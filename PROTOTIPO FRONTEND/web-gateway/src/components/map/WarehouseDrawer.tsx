@@ -1,16 +1,16 @@
 import { useEffect } from 'react';
-import { AlertTriangle, MapPin, ShieldAlert, Truck, User, X } from 'lucide-react';
+import { MapPin, ShieldAlert, X } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { useWarehouseDetailQuery } from '@/services/api/endpoints';
-import { maskAccountForRole } from '@/shared/lopdp/privacy';
+
 import { formatNumber } from '@/shared/utils/format';
-import { useAuthStore } from '@/stores/useAuthStore';
+
 import { useUiStore } from '@/stores/useUiStore';
 
 export function WarehouseDrawer() {
   const selectedWarehouseId = useUiStore((s) => s.selectedWarehouseId);
   const closeWarehouseDrawer = useUiStore((s) => s.closeWarehouseDrawer);
-  const role = useAuthStore((s) => s.session?.role ?? 'invitado');
+
 
   const { data, isLoading } = useWarehouseDetailQuery(selectedWarehouseId);
 
@@ -63,7 +63,7 @@ export function WarehouseDrawer() {
         </div>
 
         <div className="grid gap-5 p-5 text-xs">
-          {isLoading || !w ? (
+          {!isLoading && !w ? <p>La bodega ya no está disponible.</p> : isLoading || !w ? (
             <div className="animate-pulse space-y-3">
               <div className="h-16 rounded-xl bg-[#F0F4F8]" />
               <div className="h-32 rounded-xl bg-[#F0F4F8]" />
@@ -90,15 +90,7 @@ export function WarehouseDrawer() {
                 </div>
               )}
 
-              {w.documentacionARCH.advertencia && (
-                <div className="flex items-start gap-2 rounded-xl border border-[#F6E1AC] bg-[#FFF8E6] p-3 text-[#73500D]">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <div>
-                    <strong className="block">Advertencia ARCH</strong>
-                    <span>{w.documentacionARCH.advertencia}</span>
-                  </div>
-                </div>
-              )}
+
 
               <div className="divide-y divide-[#E9EFF5] rounded-xl border border-[#DCE5F2] px-3.5">
                 <div className="flex justify-between gap-3 py-2.5">
@@ -124,13 +116,7 @@ export function WarehouseDrawer() {
                       : w.geoReason}
                   </b>
                 </div>
-                <div className="flex justify-between gap-3 py-2.5">
-                  <span className="text-[#53647A]">Autorización ARCH</span>
-                  <b className="text-right text-[#1E3264]">
-                    {w.documentacionARCH.codigo || 'Sin código'}{' '}
-                    {w.documentacionARCH.fechaAutorizacion && `(${w.documentacionARCH.fechaAutorizacion})`}
-                  </b>
-                </div>
+
               </div>
 
               {/* Cupos por producto */}
@@ -176,67 +162,7 @@ export function WarehouseDrawer() {
                 )}
               </div>
 
-              {/* Flota y conductores */}
-              {data?.vehicles && data.vehicles.length > 0 && (
-                <div>
-                  <h3 className="mb-2 flex items-center gap-1.5 text-sm font-extrabold text-[#1E3264]">
-                    <Truck className="h-4 w-4 text-[#006C82]" />
-                    Vehículos asociados ({data.vehicles.length})
-                  </h3>
-                  <div className="grid gap-1.5">
-                    {data.vehicles.slice(0, 6).map((v) => (
-                      <div
-                        key={v.idVehiculo}
-                        className="flex items-center justify-between rounded-lg border border-[#E6EEF5] px-3 py-2"
-                      >
-                        <div>
-                          <strong className="text-[#1E3264]">{v.placa}</strong>
-                          <span className="block text-[11px] text-[#53647A]">{v.conductor || 'Sin conductor'}</span>
-                        </div>
-                        <span className="font-bold text-[#006C82] tabular-nums">
-                          Cap. {formatNumber(v.capacidadAprobada)} cil.
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {data?.drivers && data.drivers.length > 0 && (
-                <div>
-                  <h3 className="mb-2 flex items-center gap-1.5 text-sm font-extrabold text-[#1E3264]">
-                    <User className="h-4 w-4 text-[#006C82]" />
-                    Conductores autorizados ({data.drivers.length})
-                  </h3>
-                  <div className="grid gap-1.5">
-                    {data.drivers.slice(0, 5).map((d) => (
-                      <div
-                        key={d.idConductor}
-                        className="flex items-center justify-between rounded-lg border border-[#E6EEF5] px-3 py-2"
-                      >
-                        <span className="font-semibold text-[#1E3264]">{d.nombre}</span>
-                        <span className="text-[11px] text-[#53647A] tabular-nums">CI: {d.cedula}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Estado de cuenta (solo roles financieros) */}
-              <div className="rounded-xl border border-[#DCE5F2] bg-[#F5F9FC] p-3.5">
-                <div className="flex items-center justify-between">
-                  <strong className="text-[#1E3264]">Estado de cuenta (cartera)</strong>
-                  <span className="text-[11px] text-[#53647A]">
-                    {data?.distributor?.estadoCartera || 'Control LOPDP'}
-                  </span>
-                </div>
-                <div className="mt-2 flex justify-between text-xs">
-                  <span className="text-[#53647A]">Saldo adeudado distribuidor:</span>
-                  <strong className="text-[#1E3264] tabular-nums">
-                    {maskAccountForRole(data?.accountStatus?.saldoAdeudado, role)}
-                  </strong>
-                </div>
-              </div>
+              <p>Estado de cartera · {w.estadoCartera || 'Sin registro'}</p>
             </>
           )}
         </div>

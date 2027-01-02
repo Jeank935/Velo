@@ -26,7 +26,7 @@ import { getRoleCapabilities, ROLES } from '@/shared/rbac/roles';
 import {
   downloadSafeCsv,
   formatBandText,
-  formatCurrency,
+
   formatNumber,
   formatPercent,
 } from '@/shared/utils/format';
@@ -66,6 +66,7 @@ export default function CommercialAnalyticsPage() {
     return list;
   }, [data?.warehouses, sortBy, sortAsc]);
 
+  if (!isLoading && !data) return <p role="alert">No se pudo consultar el resumen comercial.</p>;
   if (isLoading || !data) {
     return <LoadingSkeleton label="Cargando información comercial..." />;
   }
@@ -87,7 +88,7 @@ export default function CommercialAnalyticsPage() {
   const handleExportCsv = () => {
     if (!capabilities.canExportCsv) return;
     downloadSafeCsv(
-      `lojagas_comercial_${data.period}.csv`,
+      `lojagas_comercial_${data.period || 'ultimo'}.csv`,
       ['Codigo Bodega', 'Bodega', 'Provincia', 'Localidad', 'Modalidad', 'Estado', 'Cupo Asignado', 'Consumido'],
       sortedWarehouses.map((w) => [
         w.codigoBodega || w.idBodega,
@@ -141,8 +142,8 @@ export default function CommercialAnalyticsPage() {
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           label="Consumo sobre cupo asignado"
-          value={data.exactPct !== null ? formatPercent(data.exactPct) : formatBandText(data.bandStart)}
-          caption={`Banda ${formatBandText(data.bandStart)} · ${formatNumber(data.contributors)} cupos`}
+          value={data.exactPct !== null ? formatPercent(data.exactPct) : 'Sin cupos'}
+          caption={`Banda ${formatBandText(data.bandStart)} · ${formatNumber(data.contributors)} distribuidores`}
           icon={<LineChart className="h-[18px] w-[18px]" />}
           highlight
         />
@@ -162,16 +163,8 @@ export default function CommercialAnalyticsPage() {
           caption={`${formatNumber(data.modelCounts.warehouseQuota)} líneas de cupo por bodega`}
           icon={<Layers className="h-[18px] w-[18px]" />}
         />
-        <KpiCard
-          label={capabilities.canViewFinancials ? 'Flota y cartera financiera' : 'Flota autorizada (LOPDP)'}
-          value={`${formatNumber(data.modelCounts.vehicle)} veh.`}
-          caption={
-            data.totalSaldoAdeudado !== null
-              ? `${formatNumber(data.modelCounts.driver)} conductores · Cartera: ${formatCurrency(data.totalSaldoAdeudado)}`
-              : `${formatNumber(data.modelCounts.driver)} conductores · Saldos reservados (LOPDP)`
-          }
-          icon={<Truck className="h-[18px] w-[18px]" />}
-        />
+        <KpiCard label="Distribuidores visibles" value={String(data.contributors)}
+          caption="Con bodegas en la selección" icon={<Truck className="h-5 w-5" />} />
       </div>
 
       {/* Gráficos Recharts */}
@@ -347,7 +340,7 @@ export default function CommercialAnalyticsPage() {
       {/* Tabla detallada de bodegas */}
       <Card
         title="Listado operativo de bodegas y cupos"
-        subtitle="Haz clic en cualquier fila para abrir su ficha completa (ARCH, flota, conductores y cartera)"
+        subtitle="Haz clic en cualquier fila para abrir su ficha completa"
       >
         {pageItems.length === 0 ? (
           <EmptyState

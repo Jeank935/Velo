@@ -26,11 +26,16 @@ const AccessPage = React.lazy(() => import('@/features/iam-access/AccessPage'));
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 1,
+      retry: false,
       refetchOnWindowFocus: false,
     },
   },
 });
+
+useAuthStore.subscribe((state, previous) => {
+  if (state.session !== previous.session) queryClient.clear();
+});
+window.addEventListener('session-expired', () => useAuthStore.getState().logout());
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);

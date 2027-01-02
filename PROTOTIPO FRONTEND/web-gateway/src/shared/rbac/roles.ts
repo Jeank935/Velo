@@ -18,8 +18,8 @@ export const MODULES: ModuleDefinition[] = [
     reactModule: 'features/overview',
     uxModule: 'Visión general',
     dasCode: 'Transversal',
-    format: 'JSON + MVT',
-    backendService: 'commercial-info-service / spatial-analytics-gis-service',
+    format: 'JSON',
+    backendService: 'ApiAnalitica',
   },
   {
     id: 'm4',
@@ -31,7 +31,7 @@ export const MODULES: ModuleDefinition[] = [
     uxModule: 'Módulo 1: Integración y calidad',
     dasCode: 'Módulo 4 (CU-4.1–4.3)',
     format: 'JSON (Estado/Logs)',
-    backendService: 'loja-gas-api-consumer-service / geocoding-maps-service',
+    backendService: 'ApiAnalitica',
   },
   {
     id: 'm3',
@@ -43,7 +43,7 @@ export const MODULES: ModuleDefinition[] = [
     uxModule: 'Módulo 2: Información comercial',
     dasCode: 'Módulo 3 (CU-3.1–3.3)',
     format: 'JSON (OLAP) / CSV',
-    backendService: 'commercial-info-service',
+    backendService: 'ApiAnalitica',
   },
   {
     id: 'm2',
@@ -54,8 +54,8 @@ export const MODULES: ModuleDefinition[] = [
     reactModule: 'features/map-viewer',
     uxModule: 'Módulo 3: Analítica geoespacial',
     dasCode: 'Módulo 2 (CU-2.1–2.3)',
-    format: 'MVT (WebGL) + Tabla',
-    backendService: 'spatial-analytics-gis-service / geocoding-maps-service',
+    format: 'GeoJSON (WebGL) + Tabla',
+    backendService: 'ApiAnalitica',
   },
   {
     id: 'm1',
@@ -66,32 +66,32 @@ export const MODULES: ModuleDefinition[] = [
     reactModule: 'features/territorial-intel',
     uxModule: 'Módulo 4: Inteligencia territorial',
     dasCode: 'Módulo 1 (CU-1.1–1.3)',
-    format: 'MVT (Heatmaps)',
-    backendService: 'territorial-intelligence-service / spatial-analytics-gis-service',
+    format: 'GeoJSON',
+    backendService: 'ApiAnalitica',
   },
   {
     id: 'm5',
     path: '/decisiones',
     title: 'Toma de decisiones',
-    caption: 'Comparación territorial, ponderaciones e IA',
+    caption: 'Comparación territorial y recomendaciones',
     icon: 'spark',
     reactModule: 'features/decision-support',
     uxModule: 'Módulo 5: Toma de decisiones',
     dasCode: 'Módulo 5 (CU-5.1–5.3)',
-    format: 'JSON + MVT',
-    backendService: 'decision-support-service / ai-recommendation-engine',
+    format: 'JSON',
+    backendService: 'ApiAnalitica',
   },
   {
     id: 'm6',
     path: '/acceso',
     title: 'Experiencia y acceso',
-    caption: 'Perfiles previstos, RBAC y accesibilidad',
+    caption: 'Cuentas, perfiles y territorios',
     icon: 'shield',
     reactModule: 'features/iam-access',
     uxModule: 'Módulo 6: Experiencia y acceso',
     dasCode: 'Módulo 6 (CU-6.1–6.3)',
-    format: 'SSO / SAML2 / Token',
-    backendService: 'identity-auth-service / api-gateway (RBAC)',
+    format: 'JWT / RBAC',
+    backendService: 'ApiAnalitica',
   },
 ];
 
@@ -119,8 +119,6 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     badgeLabel: 'MODO DEMO · AGREGADO',
     description: 'Acceso de demostración a cifras agregadas y cartografía regional sin datos sensibles.',
     views: ['home', 'm1', 'm2'],
-    demoEmail: 'invitado@lojagas.com.ec',
-    demoPassword: 'Lojagas2026!',
     territoryScope: 'Loja y Zamora Chinchipe (agregado)',
   },
   gerente: {
@@ -147,8 +145,6 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     description:
       'Visión ejecutiva global (CU-6.2/6.3.1), cartera financiera, exploración cartográfica y decisiones estratégicas de expansión.',
     views: ['home', 'm2', 'm3', 'm5', 'm6'],
-    demoEmail: 'gerencia@lojagas.com.ec',
-    demoPassword: 'Lojagas2026!',
     territoryScope: 'Regional completo (Loja + Zamora)',
   },
   jefe: {
@@ -175,8 +171,6 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     description:
       'Supervisión territorial delimitada por zona asignada (CU-6.3.2), cumplimiento de cupos, cartera y planeación comercial.',
     views: ['home', 'm1', 'm2', 'm3', 'm5', 'm6'],
-    demoEmail: 'comercial@lojagas.com.ec',
-    demoPassword: 'Lojagas2026!',
     territoryScope: 'Zona asignada: Loja (configurable por Admin)',
   },
   analista: {
@@ -203,8 +197,6 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     description:
       'Analítica BI/GIS completa (capas, buffers, competencia y validación de ubicaciones CU-4.3), sin datos financieros LOPDP ni gobierno de roles.',
     views: ['home', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6'],
-    demoEmail: 'analista@lojagas.com.ec',
-    demoPassword: 'Lojagas2026!',
     territoryScope: 'Regional completo (Loja + Zamora)',
   },
   operador: {
@@ -231,8 +223,6 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     description:
       'Monitoreo operativo en solo lectura de bodegas activas/bloqueadas, alertas ARCH, flota vehicular, conductores y calidad de extracción.',
     views: ['home', 'm1', 'm2', 'm3', 'm4', 'm6'],
-    demoEmail: 'operaciones@lojagas.com.ec',
-    demoPassword: 'Lojagas2026!',
     territoryScope: 'Regional completo (Loja + Zamora)',
   },
   admin: {
@@ -259,8 +249,6 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     description:
       'Gobierno técnico de conectores Odoo (CU-4.1), geocodificación (CU-4.2), matriz RBAC y asignación territorial de perfiles (CU-6.3).',
     views: ['home', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6'],
-    demoEmail: 'admin@lojagas.com.ec',
-    demoPassword: 'Lojagas2026!',
     territoryScope: 'Acceso total multi-servicio',
   },
 };

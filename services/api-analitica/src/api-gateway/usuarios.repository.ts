@@ -42,9 +42,9 @@ const COLUMNAS = `u.id, u.correo, u.nombre, u.rol_codigo AS rol, u.activo,
 const BORRAR_TERRITORIO = 'DELETE FROM acceso.usuario_territorio WHERE usuario_id = $1';
 const INSERTAR_TERRITORIO = `
   INSERT INTO acceso.usuario_territorio (usuario_id, provincia_codigo_dpa, canton_codigo_dpa)
-  SELECT $1, p, NULL FROM unnest($2::text[]) p
+  SELECT $1::bigint, p, NULL FROM unnest($2::text[]) p
   UNION ALL
-  SELECT $1, NULL, c FROM unnest($3::text[]) c`;
+  SELECT $1::bigint, NULL, c FROM unnest($3::text[]) c`;
 
 @Injectable()
 export class UsuariosRepository {

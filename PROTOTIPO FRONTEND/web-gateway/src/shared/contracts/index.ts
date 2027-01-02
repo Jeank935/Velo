@@ -68,8 +68,6 @@ export interface RoleDefinition {
   badgeLabel: string;
   description: string;
   views: ModuleId[];
-  demoEmail: string;
-  demoPassword: string;
   territoryScope: string;
 }
 
@@ -326,9 +324,9 @@ export interface UserSession {
   displayName: string;
   role: RoleId;
   accessLevel: DataAccessLevel;
-  authMethod: 'ldap' | 'sso' | 'demo';
-  token: string;
-  expiresAt: number;
+  authMethod: 'jwt';
+
+
   territoryScope: string;
 }
 
@@ -404,7 +402,7 @@ export interface CommercialAnalyticsResponse {
   totalAssigned: number | null;
   totalConsumed: number | null;
   totalAvailable: number | null;
-  modelCounts: CutSummary['modelCounts'];
+  modelCounts: { product: number; warehouseQuota: number };
   productBreakdown: Array<{
     codigo: string;
     producto: string;

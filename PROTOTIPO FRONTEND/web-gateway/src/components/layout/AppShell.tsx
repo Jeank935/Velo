@@ -6,7 +6,7 @@ import {
   HelpCircle,
   Home,
   LineChart,
-  LogOut,
+
   Map as MapIcon,
   Menu,
   ShieldCheck,
@@ -21,7 +21,7 @@ import { ModalDialog } from '@/components/ui/ModalDialog';
 import { ToastHost } from '@/components/ui/ToastHost';
 import { WarehouseDrawer } from '@/components/map/WarehouseDrawer';
 import type { ModuleDefinition, RoleId } from '@/shared/contracts';
-import { canViewOperationalDetail } from '@/shared/lopdp/privacy';
+
 import {
   getModuleByPath,
   getTerritoryScopeLabel,
@@ -48,55 +48,28 @@ export function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const session = useAuthStore((s) => s.session);
-  const switchRole = useAuthStore((s) => s.switchRole);
+
   const logout = useAuthStore((s) => s.logout);
 
   const mobileSidebarOpen = useUiStore((s) => s.mobileSidebarOpen);
   const setMobileSidebarOpen = useUiStore((s) => s.setMobileSidebarOpen);
   const closeWarehouseDrawer = useUiStore((s) => s.closeWarehouseDrawer);
   const liveAnnouncement = useUiStore((s) => s.liveAnnouncement);
-  const addToast = useUiStore((s) => s.addToast);
+
 
   const [helpOpen, setHelpOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [selectedRoleDraft, setSelectedRoleDraft] = useState<RoleId>(session?.role ?? 'invitado');
+
 
   const role: RoleId = session?.role ?? 'invitado';
   const roleInfo = ROLES[role];
   const effectiveViews = useRbacPolicyStore((s) => s.viewsByRole[role]);
   const effectiveTerritory = useRbacPolicyStore((s) => s.territoryByRole[role]);
-  const territoryByRole = useRbacPolicyStore((s) => s.territoryByRole);
-  const viewsByRole = useRbacPolicyStore((s) => s.viewsByRole);
+
   const currentModule = getModuleByPath(location.pathname);
   const permittedModules = MODULES.filter((m) => isModulePermitted(role, m.id, effectiveViews));
 
-  const handleOpenProfile = () => {
-    setSelectedRoleDraft(role);
-    setProfileOpen(true);
-  };
-
-  const handleApplyRole = () => {
-    const nextTerritory = territoryByRole[selectedRoleDraft] ?? ROLES[selectedRoleDraft].defaultTerritory;
-    const nextViews = viewsByRole[selectedRoleDraft] ?? ROLES[selectedRoleDraft].views;
-    switchRole(selectedRoleDraft);
-    useFilterStore
-      .getState()
-      .syncWithTerritory(nextTerritory, canViewOperationalDetail(selectedRoleDraft));
-    closeWarehouseDrawer();
-    const nextModule = getModuleByPath(location.pathname);
-    if (!isModulePermitted(selectedRoleDraft, nextModule.id, nextViews)) {
-      navigate('/');
-    }
-    setProfileOpen(false);
-    addToast(
-      `Perfil activo: ${ROLES[selectedRoleDraft].name} (${getTerritoryScopeLabel(
-        nextTerritory,
-        ROLES[selectedRoleDraft].accessLevel
-      )}).`,
-      'good'
-    );
-  };
-
+  const handleOpenProfile = () => setProfileOpen(true);
   const handleLogout = () => {
     closeWarehouseDrawer();
     useFilterStore.getState().resetFilters('all');
@@ -242,7 +215,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={handleOpenProfile}
-              aria-label="Cambiar perfil o cerrar sesión"
+              aria-label="Mi cuenta o cerrar sesión"
               className="flex min-h-[44px] items-center gap-2.5 rounded-xl border border-[#67768A] bg-white py-1.5 pl-1.5 pr-3 text-left hover:bg-[#F5FAFD]"
             >
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-[#DDF4F8] text-xs font-extrabold text-[#006C82]">
@@ -253,11 +226,7 @@ export function AppShell() {
                   {roleInfo.name}
                 </b>
                 <small className="block text-[11px] leading-tight text-[#53647A]">
-                  {session?.authMethod === 'sso'
-                    ? 'Sesión SSO SAML2'
-                    : session?.authMethod === 'ldap'
-                    ? 'Sesión corporativa'
-                    : 'Perfil simulado'}
+                  {session?.displayName}
                 </small>
               </span>
               <ChevronDown className="h-4 w-4 text-[#53647A]" aria-hidden="true" />
@@ -270,7 +239,7 @@ export function AppShell() {
             <Outlet />
             <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E1E8EF] pt-4 text-xs text-[#53647A]">
               <span>LOJAGAS · Intelligence Studio (React web-gateway)</span>
-              <span>Corte de origen Odoo: 14 de diciembre de 2026 · Ecuador (UTC-5)</span>
+              <span>ApiAnalitica · PostgreSQL / PostGIS</span>
             </footer>
           </div>
         </main>
@@ -281,66 +250,17 @@ export function AppShell() {
         {liveAnnouncement}
       </div>
 
-      {/* Modal Perfil / Sesión */}
-      <ModalDialog
-        open={profileOpen}
-        title="Simulador de perfiles RBAC (Demo)"
-        onClose={() => setProfileOpen(false)}
-      >
-        <div className="grid gap-4">
-          <div className="flex items-center gap-3 rounded-xl border border-[#DCE5F2] bg-[#F5F9FC] p-3">
-            <LojagasLogo variant="color" className="h-10 w-24 object-contain" />
-            <div className="min-w-0 text-xs text-[#53647A]">
-              <p className="m-0 font-bold text-[#1E3264]">{session?.email}</p>
-              <p className="m-0">
-                Ámbito activo: {getTerritoryScopeLabel(effectiveTerritory, roleInfo.accessLevel)}
-              </p>
-            </div>
-          </div>
-
-          <p className="m-0 text-xs leading-relaxed text-[#53647A]">
-            Selecciona un perfil para validar los permisos RBAC (<code>{roleInfo.permissionLevel}</code>), el nivel de detalle LOPDP y la restricción territorial aplicada en el API Gateway.
-          </p>
-
-          <label className="grid gap-1.5 text-xs font-bold text-[#1E3264]">
-            <span>Perfil activo</span>
-            <select
-              value={selectedRoleDraft}
-              onChange={(e) => setSelectedRoleDraft(e.target.value as RoleId)}
-              className="min-h-[44px] w-full rounded-[9px] border border-[#67768A] bg-white px-3 text-sm text-[#19263E]"
-            >
-              {Object.values(ROLES).map((r) => {
-                const terr = territoryByRole[r.id] ?? r.defaultTerritory;
-                const terrTag = terr === 'all' ? 'Regional' : `Solo ${terr}`;
-                return (
-                  <option key={r.id} value={r.id}>
-                    {r.name} — ({r.permissionLevel} · {r.accessLevel} · {terrTag})
-                  </option>
-                );
-              })}
-            </select>
-          </label>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-            <Button variant="danger" onClick={handleLogout}>
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              Cerrar sesión
-            </Button>
-            <div className="flex gap-2">
-              <Button onClick={() => setProfileOpen(false)}>Cancelar</Button>
-              <Button variant="primary" onClick={handleApplyRole}>
-                Aplicar perfil
-              </Button>
-            </div>
-          </div>
-        </div>
+      <ModalDialog open={profileOpen} title="Mi cuenta" onClose={() => setProfileOpen(false)}>
+        <p>{session?.displayName} · {roleInfo.name}</p>
+        <p className="my-4">Territorio autorizado (DPA) · {session?.territoryScope}</p>
+        <Button onClick={handleLogout}>Cerrar sesión</Button>
       </ModalDialog>
 
       {/* Modal Ayuda */}
       <ModalDialog open={helpOpen} title="Guía rápida de LOJAGAS Studio" onClose={() => setHelpOpen(false)}>
         <div className="grid gap-3 text-xs leading-relaxed text-[#53647A]">
           <p className="m-0">
-            Esta aplicación implementa la capa de presentación <strong>clients/web-gateway</strong> en React, conectada a un <strong>API Gateway simulado</strong> alimentado con el corte real de Odoo (106 filas de distribuidores, 134 bodegas, 235 cupos por bodega, 136 vehículos y 228 conductores).
+            Los datos y los permisos de esta sesión proceden de ApiAnalitica.
           </p>
           <p className="m-0">
             <strong>Contexto compartido (CU-6.1):</strong> los filtros de Provincia, Cantón, Producto y Modalidad se conservan automáticamente en Zustand al navegar entre Inteligencia Territorial, Analítica Geoespacial, Información Comercial y Toma de Decisiones.

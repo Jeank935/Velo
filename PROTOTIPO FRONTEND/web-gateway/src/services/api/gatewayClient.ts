@@ -1,43 +1,34 @@
 import axios from 'axios';
-import { mockGatewayAdapter } from '@/services/api/mockGatewayAdapter';
-import { logger } from '@/shared/utils/logger';
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK_GATEWAY !== 'false';
+let bearer = '';
+export function setBearer(value: string) {
+  bearer = value;
+}
 
 export const gatewayClient = axios.create({
   baseURL: import.meta.env.VITE_API_GATEWAY_URL || '/api/v1',
-  timeout: 12000,
-  adapter: USE_MOCK ? mockGatewayAdapter : undefined,
+  timeout: 15000,
 });
 
 gatewayClient.interceptors.request.use((config) => {
-  try {
-    const raw = sessionStorage.getItem('lojagas_session_v1');
-    if (raw) {
-      const parsed = JSON.parse(raw) as { token?: string; role?: string };
-      if (parsed.token) {
-        config.headers.Authorization = `Bearer ${parsed.token}`;
-      }
-      if (parsed.role) {
-        config.headers['X-User-Role'] = parsed.role;
-      }
-    }
-  } catch {
-    // ignore sessionStorage access issues
-  }
-  config.headers['X-Client-App'] = 'web-gateway';
+  if (bearer && !config.headers.Authorization) config.headers.Authorization = 'Bearer ' + bearer;
   return config;
 });
 
 gatewayClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error?.name !== 'CanceledError' && error?.name !== 'AbortError') {
-      logger.warn('gatewayClient', 'Error en petición al API Gateway', {
-        url: error?.config?.url,
-        status: error?.response?.status,
-      });
+    if (
+      bearer &&
+      error.response?.status === 401 &&
+      error.config?.headers.Authorization === 'Bearer ' + bearer
+    ) {
+      window.dispatchEvent(new Event('session-expired'));
     }
     return Promise.reject(error);
-  }
+  },
 );
+
+export async function get<T>(path: string, signal: AbortSignal, params?: object): Promise<T> {
+  return (await gatewayClient.get<T>(path, { signal, params })).data;
+}

@@ -1,3 +1,4 @@
+import { useCatalog } from '@/services/api/endpoints';
 import { Lock, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { ProvinceFilter, TipoDistribuidorFilter, WarehouseStatusFilter } from '@/shared/contracts';
@@ -32,6 +33,7 @@ export function DynamicFilterBar({
   const productCode = useFilterStore((s) => s.productCode);
   const distributorRuc = useFilterStore((s) => s.distributorRuc);
   const status = useFilterStore((s) => s.status);
+  const catalog = useCatalog();
   const period = useFilterStore((s) => s.period);
   const search = useFilterStore((s) => s.search);
 
@@ -207,7 +209,7 @@ export function DynamicFilterBar({
                 <option value="active">Activas sin bloqueo</option>
                 <option value="blocked">Bloqueadas</option>
                 <option value="inactive">Inactivas</option>
-                <option value="arch_warning">Con alerta ARCH</option>
+
               </select>
             </label>
 
@@ -236,12 +238,13 @@ export function DynamicFilterBar({
                 onChange={(e) => setPeriod(e.target.value)}
                 className="min-h-[44px] w-full rounded-[9px] border border-[#67768A] bg-white px-3 text-sm text-[#19263E]"
               >
-                <option value="2026-12">2026-12 (Corte Odoo actual)</option>
+                <option value="">Último período disponible</option>
+                {catalog.data?.periodos.map(p => <option key={p}>{p}</option>)}
               </select>
             </label>
 
             <label className="grid min-w-0 gap-1">
-              <span className="text-xs font-bold text-[#53647A]">Buscar bodega, razón social o ARCH</span>
+              <span className="text-xs font-bold text-[#53647A]">Buscar bodega, razón social o código</span>
               <div className="relative">
                 <Search
                   className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#53647A]"

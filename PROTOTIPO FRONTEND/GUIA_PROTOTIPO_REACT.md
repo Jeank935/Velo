@@ -1,3 +1,11 @@
+# Loja Gas · Desarrollo conectado
+
+En la rama develop usa la [guía de integración con NestJS y PostGIS](../services/api-analitica/WEB.md). La aplicación React requiere un JWT válido y la API en ejecución.
+
+> El contenido siguiente documenta el prototipo anterior. Sus accesos de demostración y su simulador de roles ya no están activos.
+
+---
+
 # Guía Completa del Prototipo React — LOJAGAS Intelligence Studio (`web-gateway`)
 
 **Sistema de Analítica Geográfica Comercial y Operativa (Integración con Odoo ERP)**  

@@ -29,6 +29,40 @@ export interface IndicadorCanton {
 export class TerritorialRepository {
   constructor(private readonly db: RepositorioAnalitico) {}
 
+  bodegasVisibles(filtros: Filtros, usuario: Usuario) {
+    const params = new Parametros();
+    return this.db.consultar(
+      `SELECT b.id AS "idBodega", b.nombre AS bodega, b.direccion, b.codigo AS "codigoBodega",
+              b.activa, b.bloqueada, b.tipo_distribuidor AS "tipoDistribuidor",
+              d.id AS "idCliente", d.razon_social AS "razonSocial",
+              CASE WHEN ${params.p(usuario.rol)} = 'jefe' THEN d.ruc
+                   ELSE left(d.ruc, 4) || '•••••' || right(d.ruc, 4) END AS ruc,
+              d.estado_cartera AS "estadoCartera", p.nombre AS province, t.nombre AS "cantonHint",
+              ST_Y(b.geom) AS latitud, ST_X(b.geom) AS longitud,
+              coalesce(q.cupos, '[]'::json) AS cupos
+       FROM comercial.bodega b
+       JOIN comercial.distribuidor d ON d.id = b.distribuidor_id
+       LEFT JOIN territorio.provincia p ON p.codigo_dpa = b.provincia_codigo_dpa
+       LEFT JOIN territorio.canton t ON t.codigo_dpa = b.canton_codigo_dpa
+       LEFT JOIN LATERAL (
+         SELECT json_agg(json_build_object(
+           'idProducto', pr.id, 'codigo', coalesce(pr.codigo, pr.id), 'producto', pr.nombre,
+           'tipo', c.tipo, 'asignado', c.asignado, 'consumido', c.consumido,
+           'disponible', c.disponible, 'inicial', c.inicial, 'ajuste', c.ajuste,
+           'concilia', c.asignado - c.consumido = c.disponible
+         ) ORDER BY pr.id) AS cupos
+         FROM comercial.cupo_mensual c JOIN comercial.producto pr ON pr.id = c.producto_id
+         WHERE c.bodega_id = b.id AND c.periodo = coalesce(${params.p(periodoAFecha(filtros.periodo))}::date,
+           (SELECT max(periodo) FROM comercial.cupo_mensual))
+       ) q ON true
+       WHERE d.empresa_id = 'emp_lojagas' AND ${condicionTerritorio('b', usuario, params)}
+         AND (${params.p(filtros.provincia ?? null)}::text IS NULL OR b.provincia_codigo_dpa = ${params.p(filtros.provincia ?? null)})
+         AND (${params.p(filtros.canton ?? null)}::text IS NULL OR b.canton_codigo_dpa = ${params.p(filtros.canton ?? null)})
+       ORDER BY b.id`,
+      params.valores,
+    );
+  }
+
   presenciaPorProvincia(filtros: Filtros, usuario: Usuario | null) {
     const params = new Parametros();
     return this.db.consultar<PresenciaProvincia>(

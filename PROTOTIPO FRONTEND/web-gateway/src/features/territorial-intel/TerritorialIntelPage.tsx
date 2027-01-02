@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Lock, MapPin, PlusCircle, Swords, Target } from 'lucide-react';
+import { useCompetitors } from '@/services/api/endpoints';
+import { useMemo, useState } from 'react';
+import { MapPin, Swords, Target } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -13,7 +14,7 @@ import { DynamicFilterBar } from '@/components/filters/DynamicFilterBar';
 import { ModuleHero } from '@/components/layout/ModuleHero';
 import { GeoMapViewer } from '@/components/map/GeoMapViewer';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+
 import { Card } from '@/components/ui/Card';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
@@ -27,7 +28,7 @@ import { getRoleCapabilities, ROLES } from '@/shared/rbac/roles';
 import { formatNumber } from '@/shared/utils/format';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useFilterStore } from '@/stores/useFilterStore';
-import { useOperationalStateStore } from '@/stores/useOperationalStateStore';
+
 import { useRbacPolicyStore } from '@/stores/useRbacPolicyStore';
 import { useUiStore } from '@/stores/useUiStore';
 
@@ -42,16 +43,10 @@ export default function TerritorialIntelPage() {
   const setProvince = useFilterStore((s) => s.setProvince);
   const openWarehouseDrawer = useUiStore((s) => s.openWarehouseDrawer);
   const announce = useUiStore((s) => s.announce);
-  const addToast = useUiStore((s) => s.addToast);
-
-  const competitors = useOperationalStateStore((s) => s.competitors);
-  const addCompetitor = useOperationalStateStore((s) => s.addCompetitor);
+  const { data: competitors = [] } = useCompetitors();
 
   const [heatMode, setHeatMode] = useState<HeatmapLayerMode>('quota');
-  const [compName, setCompName] = useState('');
-  const [compType, setCompType] = useState('Centro de acopio');
-  const [compProvince, setCompProvince] = useState<'Loja' | 'Zamora Chinchipe'>('Loja');
-  const [compCanton, setCompCanton] = useState('Loja');
+
 
   const { data: geography, isLoading: geoLoading } = useGeographyQuery();
   const { data: gisData, isLoading: gisLoading } = useGisWarehousesQuery();
@@ -81,6 +76,7 @@ export default function TerritorialIntelPage() {
       .filter((z) => z.competitors > 0 || z.warehouses <= 2);
   }, [data?.lowCoverageZones, scopedCompetitors]);
 
+  if (!geoLoading && !gisLoading && !isLoading && (!data || !geography || !gisData)) return <p role="alert">No se pudo cargar la cobertura territorial.</p>;
   if (geoLoading || gisLoading || isLoading || !geography || !gisData || !data) {
     return <LoadingSkeleton label="Cargando inteligencia territorial..." />;
   }
@@ -96,23 +92,7 @@ export default function TerritorialIntelPage() {
       ? gisData.warehouses.filter((w) => w.bloqueada || Boolean(w.documentacionARCH.advertencia))
       : gisData.warehouses;
 
-  const handleAddCompetitor = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!compName.trim()) return;
-    const baseCoords =
-      compProvince === 'Zamora Chinchipe' ? { lat: -4.066, lon: -78.954 } : { lat: -4.001, lon: -79.204 };
-    addCompetitor({
-      nombre: compName.trim(),
-      tipo: compType,
-      province: compProvince,
-      canton: compCanton.trim() || compProvince,
-      latitud: baseCoords.lat + (Math.random() - 0.5) * 0.04,
-      longitud: baseCoords.lon + (Math.random() - 0.5) * 0.04,
-      fuente: 'Registro manual analista (CU-1.3.1)',
-    });
-    setCompName('');
-    addToast('Competidor de referencia georreferenciado en capa competitiva.', 'good');
-  };
+
 
   return (
     <div className="grid gap-4">
@@ -278,6 +258,7 @@ export default function TerritorialIntelPage() {
                 </tr>
               </thead>
               <tbody>
+                {!data.lowCoverageZones.length && <tr><td colSpan={5} className="p-4">Sin cantones georreferenciados para esta selección.</td></tr>}
                 {data.lowCoverageZones.map((z) => (
                   <tr key={`${z.province}-${z.canton}`} className="border-b border-[#EDF2F7]">
                     <td className="p-2.5 font-bold text-[#1E3264]">{z.canton}</td>
@@ -307,7 +288,7 @@ export default function TerritorialIntelPage() {
 
         <Card
           title="Análisis competitivo y zonas en disputa (CU-1.3)"
-          subtitle="Comparativa con puntos de referencia (datos simulados / carga manual, externos a Odoo)"
+          subtitle="Comparativa con puntos de referencia (capa de competencia de PostGIS)"
           action={<Swords className="h-4 w-4 text-[#8359C1]" aria-hidden="true" />}
         >
           <div className="grid gap-3">
@@ -344,64 +325,7 @@ export default function TerritorialIntelPage() {
               </table>
             </div>
 
-            {capabilities.canManageCompetitors ? (
-              <form
-                onSubmit={handleAddCompetitor}
-                className="grid gap-2 rounded-xl border border-[#DCE5F2] bg-[#F8FBFD] p-3 text-xs"
-              >
-                <div className="flex items-center gap-1.5 font-extrabold text-[#1E3264]">
-                  <PlusCircle className="h-3.5 w-3.5 text-[#006C82]" aria-hidden="true" />
-                  <span>Registrar punto de competencia (CU-1.3.1 · Analista / Admin)</span>
-                </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  <input
-                    type="text"
-                    value={compName}
-                    onChange={(e) => setCompName(e.target.value)}
-                    placeholder="Nombre competidor"
-                    className="min-h-[38px] rounded-lg border border-[#67768A] bg-white px-2.5 text-xs"
-                    required
-                  />
-                  <select
-                    value={compProvince}
-                    onChange={(e) => setCompProvince(e.target.value as 'Loja' | 'Zamora Chinchipe')}
-                    className="min-h-[38px] rounded-lg border border-[#67768A] bg-white px-2.5 text-xs"
-                  >
-                    <option value="Loja">Loja</option>
-                    <option value="Zamora Chinchipe">Zamora Chinchipe</option>
-                  </select>
-                  <input
-                    type="text"
-                    value={compCanton}
-                    onChange={(e) => setCompCanton(e.target.value)}
-                    placeholder="Cantón (ej. Catamayo)"
-                    className="min-h-[38px] rounded-lg border border-[#67768A] bg-white px-2.5 text-xs"
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <select
-                    value={compType}
-                    onChange={(e) => setCompType(e.target.value)}
-                    className="min-h-[36px] rounded-lg border border-[#67768A] bg-white px-2.5 text-xs"
-                  >
-                    <option value="Centro de acopio">Centro de acopio</option>
-                    <option value="Depósito competidor">Depósito competidor</option>
-                    <option value="Distribuidor local">Distribuidor local</option>
-                  </select>
-                  <Button type="submit" size="sm" variant="primary">
-                    Agregar al mapa
-                  </Button>
-                </div>
-              </form>
-            ) : (
-              <div className="flex items-center gap-2 rounded-xl border border-[#E5EDF4] bg-[#F8FAFC] p-2.5 text-[11px] text-[#53647A]">
-                <Lock className="h-3.5 w-3.5 shrink-0 text-[#BC821B]" aria-hidden="true" />
-                <span>
-                  El registro de nuevos competidores (CU-1.3.1) está habilitado únicamente para{' '}
-                  <strong>Analista Comercial</strong> y <strong>Administración</strong>.
-                </span>
-              </div>
-            )}
+            {!scopedCompetitors.length && <p>Sin registros de competencia en esta zona.</p>}
           </div>
         </Card>
       </div>

@@ -31,4 +31,4 @@ const documento = new DocumentBuilder()
   .build();
 SwaggerModule.setup('api/docs', app, () => SwaggerModule.createDocument(app, documento));
 
-await app.listen(config.get('PORT', { infer: true }), '0.0.0.0');
+await app.listen(config.get('PORT', { infer: true }), process.env.HOST ?? '0.0.0.0');

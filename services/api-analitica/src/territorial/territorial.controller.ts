@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, ForbiddenException, Get, Query } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
@@ -15,6 +15,17 @@ const esquemaCobertura = esquemaFiltros.extend({
 @Controller('territorial')
 export class TerritorialController {
   constructor(private readonly territorial: TerritorialRepository) {}
+
+  @Get('warehouses')
+  @RutaDeModulo('m2')
+  @ApiOkResponse({ description: 'Bodegas visibles y cupos del período para el visor y la analítica comercial.' })
+  bodegas(
+    @Query({ schema: esquemaFiltros }) filtros: z.infer<typeof esquemaFiltros>,
+    @CurrentUser() usuario: Usuario,
+  ) {
+    if (!usuario.modulos.includes('m3')) throw new ForbiddenException('Se requiere acceso comercial');
+    return this.territorial.bodegasVisibles(filtros, usuario);
+  }
 
   @Get('coverage')
   @RutaDeModulo('m1')

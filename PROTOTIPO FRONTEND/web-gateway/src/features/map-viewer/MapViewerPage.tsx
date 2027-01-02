@@ -39,6 +39,7 @@ export default function MapViewerPage() {
   const [showClusters, setShowClusters] = useState(false);
   const [colorBy, setColorBy] = useState<MapColorBy>('modality');
 
+  if (!geoLoading && !isLoading && (!geography || !data)) return <p role="alert">No se pudo consultar el mapa.</p>;
   if (geoLoading || isLoading || !geography || !data) {
     return <LoadingSkeleton label="Cargando analítica geoespacial..." />;
   }

@@ -13,7 +13,7 @@ const DEFAULT_FILTERS: FilterState = {
   productCode: 'all',
   distributorRuc: 'all',
   status: 'all',
-  period: '2026-12',
+  period: '',
   search: '',
 };
 
